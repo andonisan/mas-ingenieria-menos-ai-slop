@@ -1,0 +1,4 @@
+{"version":2,"width":109,"height":15,"timestamp":1796471517,"command":"./scripts/tareas.sh"}
+[0,"o","\u001b[36mbootstrap\u001b[0m \u001b[33m$\u001b[0m ./scripts/tareas.sh\r\n"]
+[0.001,"o","\u001b[?2004l\r"]
+[1.399,"o","\u001b[33m○\u001b[0m Ines\r\n\u001b[33m○\u001b[0m Luisa\r\n\u001b[33m○\u001b[0m Martina\r\n"]

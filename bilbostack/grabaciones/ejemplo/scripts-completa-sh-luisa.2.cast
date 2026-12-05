@@ -1,0 +1,4 @@
+{"version":2,"width":87,"height":22,"timestamp":1796471529,"command":"./scripts/completa.sh Luisa"}
+[0,"o","\u001b[36mbootstrap\u001b[0m \u001b[33m$\u001b[0m ./scripts/completa.sh Luisa\r\n"]
+[0.001,"o","\u001b[?2004l\r"]
+[0.097,"o","PUT /todos/01a2460c-1ba8-7450-9098-87211b312071/complete → 200\r\n"]

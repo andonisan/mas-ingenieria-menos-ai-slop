@@ -1,0 +1,4 @@
+{"version":2,"width":109,"height":15,"timestamp":1796471520,"command":"./scripts/completa.sh Martina"}
+[0,"o","\u001b[36mbootstrap\u001b[0m \u001b[33m$\u001b[0m ./scripts/completa.sh Martina\r\n"]
+[0.001,"o","\u001b[?2004l\r"]
+[0.508,"o","PUT /todos/01a2460b-72e6-70d6-b562-50c1a2bad828/complete → 200\r\n"]

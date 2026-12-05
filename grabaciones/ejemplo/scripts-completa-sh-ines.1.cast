@@ -1,0 +1,4 @@
+{"version":2,"width":87,"height":22,"timestamp":1796471528,"command":"./scripts/completa.sh Ines"}
+[0,"o","\u001b[36mbootstrap\u001b[0m \u001b[33m$\u001b[0m ./scripts/completa.sh Ines\r\n"]
+[0.001,"o","\u001b[?2004l\r"]
+[0.111,"o","PUT /todos/01a2460b-72e6-772d-b860-fce5cfc8519c/complete → 200\r\n"]

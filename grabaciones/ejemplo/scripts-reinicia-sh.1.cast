@@ -1,0 +1,6 @@
+{"version":2,"width":87,"height":22,"timestamp":1796471528,"command":"./scripts/reinicia.sh"}
+[0,"o","\u001b[36mbootstrap\u001b[0m \u001b[33m$\u001b[0m ./scripts/reinicia.sh\r\n"]
+[0.002,"o","\u001b[?2004l\r"]
+[0.316,"o","\u001b[?1h\u001b="]
+[0.332,"o","\u001b[2mScanning for running AppHosts...\u001b[0m\r\n"]
+[0.652,"o","\u001b[33m○\u001b[0m Ines\r\n\u001b[33m○\u001b[0m Luisa\r\n\u001b[33m○\u001b[0m Martina\r\n"]

@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="modo" content="online">
+<meta name="flavour" content="neutro">
+<title>Project health</title>
+<!--
+  La salud del repo, de un vistazo: lo que mide `pnpm health` (deck/salud.json) contra baseline.json.
+  Se refresca sola cada dos segundos: si en el escenario se ejecuta `pnpm health`, las casillas cambian.
+  Va sola o dentro de un marco del deck, en claro u oscuro (?tema=, o el del sistema). Con ?compacto, sin la letra pequeña (y ?zoom=1.3, más grande); con ?step=Run, con esa
+  columna encendida y las demás apagadas: es el hilo de la charla, una columna por step.
+-->
+<style>
+@font-face{font-family:Outfit;font-weight:400;src:url(assets/outfit-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:Outfit;font-weight:600;src:url(assets/outfit-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:Outfit;font-weight:900;src:url(assets/outfit-latin-900-normal.woff2) format("woff2")}
+@font-face{font-family:Mono;font-weight:400;src:url(assets/jetbrains-mono-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:Mono;font-weight:700;src:url(assets/jetbrains-mono-latin-700-normal.woff2) format("woff2")}
+:root{
+  --fondo:#060913;--tinta:#f4f6fb;--gris:#97a0b8;--tenue:#283049;--caja:#0d1220;
+  --azul:#3d8bff;--oro:#f4b359;--rojo:#dd5847;--verde:#64f7b3;
+  --f:Outfit,system-ui,sans-serif;--mono:Mono,ui-monospace,monospace;--suave:cubic-bezier(.16,1,.3,1);
+}
+:root[data-tema="claro"]{--fondo:#f2f4f9;--tinta:#121726;--gris:#525c72;--tenue:#cdd4e2;--caja:#fff;--azul:#1f5fe0;--oro:#8f5d02;--rojo:#940500;--verde:#1c7f55}
+*{box-sizing:border-box;margin:0}
+body{background:var(--fondo);color:var(--tinta);font-family:var(--f);min-height:100vh;padding:40px 48px}
+header{display:flex;align-items:baseline;gap:24px;flex-wrap:wrap;margin-bottom:24px}
+h1{font-weight:900;font-size:56px;letter-spacing:-.01em}
+h1 span{color:var(--oro)}
+.sub{font:400 18px var(--mono);color:var(--gris)}
+.veredicto{margin-left:auto;font:700 22px var(--mono);padding:10px 20px;border-radius:12px;border:2px solid}
+.veredicto.ok{color:var(--verde);border-color:var(--verde)}
+.veredicto.rompe{color:var(--rojo);border-color:var(--rojo)}
+main{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:18px}
+.step h2{font:700 20px var(--mono);text-transform:uppercase;letter-spacing:.12em;color:var(--gris);margin-bottom:14px;padding-bottom:10px;border-bottom:2px solid var(--tenue)}
+.casilla{background:var(--caja);border:2px solid var(--tenue);border-left:6px solid var(--verde);border-radius:14px;padding:12px 16px;margin-bottom:10px;transition:border-color .4s,box-shadow .4s}
+.casilla.mejora{border-left-color:var(--azul)}
+.casilla.rompe{border-color:var(--rojo);box-shadow:0 0 40px color-mix(in srgb,var(--rojo) 30%,transparent)}
+.casilla.vacia{border-left-color:var(--tenue);opacity:.6}
+.casilla.midiendo{border-left-color:var(--tenue);opacity:.35}
+.veredicto.midiendo{color:var(--gris);border-color:var(--tenue)}
+.casilla.cambia{animation:cambia 1.2s var(--suave)}
+@keyframes cambia{from{transform:scale(1.06);box-shadow:0 0 60px color-mix(in srgb,var(--azul) 60%,transparent)}}
+.nombre{font-size:17px;color:var(--gris);line-height:1.25}
+.valor{font-weight:900;font-size:42px;line-height:1.05;margin:4px 0}
+.rompe .valor{color:var(--rojo)}
+.suelo{font:400 15px var(--mono);color:var(--gris)}
+.motivo{font:700 15px var(--mono);margin-top:6px}
+.mejora .motivo{color:var(--azul)}
+.rompe .motivo{color:var(--rojo)}
+.detalle{font-size:14px;color:var(--gris);margin-top:6px;line-height:1.3;overflow-wrap:anywhere}
+.fuente{font:400 13px var(--mono);color:var(--gris);opacity:.8;margin-top:6px;overflow-wrap:anywhere}
+/* ?compacto: dentro de un marco del deck, sin la letra pequeña. */
+.compacto{padding:22px 28px}.compacto h1{font-size:44px}.compacto header{margin-bottom:16px}
+.compacto .casilla{padding:7px 12px;margin-bottom:7px}.compacto .valor{font-size:27px;margin:2px 0}
+.compacto .nombre{font-size:15px}.compacto .suelo,.compacto .motivo{font-size:13px}
+.compacto .fuente,.compacto .detalle{display:none}.compacto .step h2{font-size:17px;margin-bottom:10px}
+@media (max-width:1100px){main{grid-template-columns:repeat(2,minmax(0,1fr))}body{padding:24px 16px}}
+/* En el marco, las seis columnas aunque sea estrecho. */
+body.compacto{padding:16px 20px}.compacto h1{font-size:32px}.compacto header{margin-bottom:8px}
+.compacto .casilla{padding:6px 10px;margin-bottom:6px}.compacto .valor{font-size:24px;margin:1px 0}.compacto .suelo,.compacto .motivo{font-size:12px;margin-top:2px}
+/* Con motivo, el motivo ya dice el suelo. */
+.compacto .casilla:has(.motivo) .suelo{display:none}
+.compacto main{grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+.compacto .step h2{font-size:14px;letter-spacing:.06em;margin-bottom:8px;padding-bottom:6px}.compacto .nombre{font-size:13px}
+.compacto .veredicto{font-size:18px;padding:8px 14px}.compacto .sub{display:none}
+/* ?step=<Step>: su columna, ancha y con todo su detalle; las demás, apagadas. */
+.foco .apagada{opacity:.28}
+.foco .encendida h2{color:var(--azul);border-bottom-color:var(--azul);font-size:22px}
+.foco .encendida .casillas{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:12px}
+.foco .encendida .casilla{padding:16px 20px;margin:0}
+.foco .encendida .nombre{font-size:20px}.foco .encendida .valor{font-size:54px;margin:6px 0}
+.foco .encendida .suelo,.foco .encendida .motivo{font-size:16px;margin-top:4px}
+.foco .encendida .detalle{display:block;font-size:17px}.foco .encendida .fuente{display:block;font-size:14px}
+.foco .encendida .casilla:has(.motivo) .suelo{display:block}
+</style>
+</head>
+<body>
+<header>
+  <h1>Project <span>health</span></h1>
+  <div class="sub" id="medido">Sin medir: pnpm health</div>
+  <div class="veredicto" id="veredicto" hidden></div>
+</header>
+<main id="tablero"></main>
+<script>
+const STEPS = ['Run', 'Observe', 'Document', 'Design', 'Test', 'Deliver'];
+const parametros = new URLSearchParams(location.search);
+// Claro u oscuro: el del deck (?tema=, y su aviso si cambia), o el del sistema si va sola.
+const tema = (t) => { document.documentElement.dataset.tema = t; };
+tema(parametros.get('tema') ?? (matchMedia('(prefers-color-scheme: light)').matches ? 'claro' : 'oscuro'));
+addEventListener('message', (e) => { if (e.source === parent && e.data?.t === 'tema') tema(e.data.tema); });
+</script>
+<script src="paletas.js"></script>
+<script src="flavour.js"></script>
+<script>
+// La paleta del deck (paletas.js): la elegida al abrir, y la que mande el deck después.
+aplicarPaletaCSS(paletaElegida());
+addEventListener('message', (e) => {
+  if (e.source !== parent) return;
+  if (e.data?.t === 'paleta' && PALETAS_ORDEN.includes(e.data.paleta)) aplicarPaletaCSS(e.data.paleta);
+  if (e.data?.t === 'tema') setTimeout(() => aplicarPaletaCSS(document.documentElement.dataset.paleta || 'a'));
+});
+</script>
+<script>
+const FOCO = STEPS.find((s) => s === parametros.get('step'));
+if (parametros.has('compacto') || FOCO) document.body.classList.add('compacto');
+// ?zoom=1.3: el tablero entero, más grande, para un marco ancho del deck.
+if (+parametros.get('zoom') > 0) document.body.style.zoom = +parametros.get('zoom');
+const tablero = document.getElementById('tablero');
+if (FOCO) {
+  document.body.classList.add('foco');
+  tablero.style.gridTemplateColumns = STEPS.map((s) => (s === FOCO ? 'minmax(0,4fr)' : 'minmax(0,1fr)')).join(' ');
+}
+let antes = {};
+let previas = []; // la última medida completa: lo que aún no se ha vuelto a medir sale apagado
+
+function casilla(s) {
+  const d = document.createElement('div');
+  d.className = 'casilla ' + s.estado;
+  const signo = s.sentido === 'min' ? '≥' : '≤';
+  d.innerHTML = `<div class="nombre"></div><div class="valor"></div>`
+    + (s.suelo !== undefined ? `<div class="suelo">baseline ${signo} ${s.suelo}${s.unidad ?? ''}</div>` : '')
+    + (s.motivo ? `<div class="motivo"></div>` : '') + `<div class="detalle"></div><div class="fuente"></div>`;
+  d.querySelector('.nombre').textContent = s.nombre;
+  d.querySelector('.valor').textContent = (s.valor ?? '—') + (s.unidad ?? '');
+  if (s.motivo) d.querySelector('.motivo').textContent = s.motivo;
+  d.querySelector('.detalle').textContent = s.detalle;
+  d.querySelector('.fuente').textContent = s.fuente;
+  if (s.estado !== 'midiendo' && antes[s.id] !== undefined && antes[s.id] !== s.valor + s.estado) d.classList.add('cambia');
+  return d;
+}
+
+function pintar({ medido, midiendo, senales: nuevas }) {
+  // Mientras pnpm health mide, las señales llegan de una en una, cada una en su sitio de siempre.
+  const llegadas = new Map(nuevas.map((s) => [s.id, s]));
+  const senales = midiendo
+    ? [...previas.map((s) => llegadas.get(s.id) ?? { ...s, estado: 'midiendo', motivo: 'midiendo…' }), ...nuevas.filter((s) => !previas.some((p) => p.id === s.id))]
+    : nuevas;
+  if (!midiendo) previas = nuevas;
+  tablero.replaceChildren(...STEPS.map((step) => {
+    const col = document.createElement('section');
+    col.className = 'step' + (FOCO ? (step === FOCO ? ' encendida' : ' apagada') : '');
+    col.innerHTML = `<h2>${step}</h2><div class="casillas"></div>`;
+    const casillas = col.lastChild;
+    const suyas = senales.filter((s) => s.step === step);
+    if (step === 'Deliver') {
+      const rotas = senales.filter((s) => s.estado === 'rompe').length;
+      suyas.push({ id: 'trinquete', nombre: 'Señales con baseline', valor: senales.filter((s) => s.suelo !== undefined).length,
+        estado: rotas ? 'rompe' : 'ok', motivo: rotas ? `${rotas} peor que el baseline` : '', detalle: 'El suelo solo sube.', fuente: 'baseline.json' });
+    }
+    for (const s of suyas) casillas.append(casilla(s));
+    if (!suyas.length) {
+      const v = document.createElement('div');
+      v.className = 'casilla vacia';
+      v.innerHTML = '<div class="nombre">Sin señal todavía</div><div class="detalle">Lo que no se mide aquí, no se ve.</div>';
+      casillas.append(v);
+    }
+    return col;
+  }));
+  Object.assign(antes, Object.fromEntries(nuevas.map((s) => [s.id, s.valor + s.estado])));
+  document.getElementById('medido').textContent = 'medido ' + new Date(medido).toLocaleString('es') + ' · pnpm health';
+  const rotas = senales.filter((s) => s.estado === 'rompe').length;
+  const v = document.getElementById('veredicto');
+  v.hidden = false;
+  v.className = 'veredicto ' + (rotas ? 'rompe' : midiendo ? 'midiendo' : 'ok');
+  v.textContent = rotas ? `✗ ${rotas} peor que el baseline` : midiendo ? 'midiendo…' : '✓ nada ha empeorado';
+}
+
+let ultimo = '';
+async function refrescar() {
+  try {
+    const texto = await (await fetch('salud.json', { cache: 'no-store' })).text();
+    if (texto !== ultimo) { ultimo = texto; pintar(JSON.parse(texto)); }
+  } catch { /* sin medir todavía */ }
+}
+refrescar();
+setInterval(refrescar, 2000);
+</script>
+</body>
+</html>

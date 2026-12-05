@@ -1,0 +1,129 @@
+{
+ "medido": "2026-12-05T11:54:26.353Z",
+ "midiendo": false,
+ "senales": [
+  {
+   "id": "arranque.caidos",
+   "step": "Run",
+   "nombre": "Recursos caídos",
+   "fuente": "aspire describe",
+   "sentido": "max",
+   "detalle": "deck, terminal, review en marcha",
+   "valor": 0,
+   "suelo": 0,
+   "estado": "ok",
+   "motivo": ""
+  },
+  {
+   "id": "observe.trazas",
+   "step": "Observe",
+   "nombre": "Órdenes trazadas",
+   "fuente": "aspire otel spans terminal",
+   "detalle": "15 con error; las lee cualquier backend OTLP",
+   "valor": 105,
+   "estado": "ok",
+   "motivo": ""
+  },
+  {
+   "id": "guion.desfases",
+   "step": "Document",
+   "nombre": "Guion y deck desfasados",
+   "fuente": "pnpm check",
+   "sentido": "max",
+   "detalle": "✓ Al día: 24 slides, 82 pasos, 46 minutos, 5 deck(s), 2 flavour(s).",
+   "valor": 0,
+   "suelo": 0,
+   "estado": "ok",
+   "motivo": ""
+  },
+  {
+   "id": "limites.conocidas",
+   "step": "Design",
+   "nombre": "Violaciones conocidas (baseline)",
+   "fuente": ".dependency-cruiser-known-violations.json",
+   "sentido": "max",
+   "detalle": "pueden quedarse, no crecer",
+   "valor": 1,
+   "suelo": 1,
+   "estado": "ok",
+   "motivo": ""
+  },
+  {
+   "id": "limites.nuevas",
+   "step": "Design",
+   "nombre": "Violaciones de límites nuevas",
+   "fuente": "depcruise --ignore-known",
+   "sentido": "max",
+   "detalle": "5 módulos",
+   "valor": 0,
+   "suelo": 0,
+   "estado": "ok",
+   "motivo": ""
+  },
+  {
+   "id": "tests.fallan",
+   "step": "Test",
+   "nombre": "Tests en rojo",
+   "fuente": "vitest run",
+   "sentido": "max",
+   "detalle": "3 en verde",
+   "valor": 0,
+   "suelo": 0,
+   "estado": "ok",
+   "motivo": ""
+  },
+  {
+   "id": "cobertura.ramas",
+   "step": "Test",
+   "nombre": "Cobertura de ramas",
+   "fuente": "vitest --coverage",
+   "sentido": "min",
+   "unidad": "%",
+   "detalle": "4 de 4",
+   "valor": 100,
+   "suelo": 100,
+   "estado": "ok",
+   "motivo": ""
+  },
+  {
+   "id": "cobertura.lineas",
+   "step": "Test",
+   "nombre": "Cobertura de líneas",
+   "fuente": "vitest --coverage",
+   "sentido": "min",
+   "unidad": "%",
+   "detalle": "6 de 6",
+   "valor": 100,
+   "suelo": 100,
+   "estado": "ok",
+   "motivo": ""
+  },
+  {
+   "id": "mutacion",
+   "step": "Test",
+   "nombre": "Mutantes que mueren",
+   "fuente": "stryker run",
+   "sentido": "min",
+   "unidad": "%",
+   "detalle": "1 de 13; 12 vivos",
+   "valor": 7.69,
+   "suelo": 7.69,
+   "estado": "ok",
+   "motivo": ""
+  },
+  {
+   "id": "propiedades.fallan",
+   "step": "Test",
+   "nombre": "Propiedades que fallan",
+   "fuente": "vitest --config vitest.propiedad.config.ts",
+   "sentido": "max",
+   "detalle": "contraejemplo {\"importe\":10,\"porcentaje\":0,\"vip\":true,\"tope\":0}",
+   "valor": 1,
+   "suelo": 1,
+   "estado": "ok",
+   "motivo": ""
+  }
+ ],
+ "commit": "5f7edd1",
+ "publicado": "2026-12-05T11:54:35.524Z"
+}

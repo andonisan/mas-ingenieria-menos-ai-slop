@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="modo" content="online">
+<meta name="flavour" content="bilbostack">
+<title>El repo de ejemplo</title>
+<script>
+{
+  let t = new URLSearchParams(location.search).get('tema');
+  try { t ??= localStorage.getItem('tema'); } catch { /* sin almacenamiento */ }
+  document.documentElement.dataset.tema = t === 'claro' || t === 'oscuro' ? t : matchMedia('(prefers-color-scheme: light)').matches ? 'claro' : 'oscuro';
+}
+</script>
+<link rel="icon" href="data:,">
+<style>
+/* El repo de ejemplo, dentro de una slide: a la izquierda, los ficheros de los que habla la charla;
+   a la derecha, el fichero elegido, tal cual está en ejemplo/bootstrap (deck/ejemplo es un enlace).
+   No hay copia: si el fichero cambia, cambia aquí. Si no existe, lo dice.
+
+     ?f=ARCHITECTURE.md     el fichero que se abre
+     ?l=8-20                el foco: esas líneas se quedan nítidas y el resto se difumina. Varias
+                            partes, con comas (8-12,20-23). En un documento, el texto de un título:
+                            se queda nítida esa sección («Sección|grupo» enciende además un grupo del árbol ```tree). Un clic en la hoja quita o pone el foco.
+                            El deck lo mueve después con un mensaje ({ t: 'foco', l }): son los
+                            botones data-foco de su marco.
+     ?lista=0               sin la lista de la izquierda
+     ?vivo=1                el fichero se vuelve a leer cada segundo: si alguien lo cambia (una demo,
+                            desde la terminal de al lado), cambia aquí, y la línea cambiada parpadea
+     ?tema=claro|oscuro     el tema; el deck lo cambia después con un mensaje, como a sus otros marcos
+
+   AvPág y RePág pasan de slide aunque el foco esté aquí, para que el mando siga funcionando. */
+@font-face{font-family:Outfit;font-weight:400;src:url(assets/outfit-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:Outfit;font-weight:600;src:url(assets/outfit-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:Outfit;font-weight:900;src:url(assets/outfit-latin-900-normal.woff2) format("woff2")}
+@font-face{font-family:Mono;font-weight:400;src:url(assets/jetbrains-mono-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:Mono;font-weight:700;src:url(assets/jetbrains-mono-latin-700-normal.woff2) format("woff2")}
+:root{--fondo:#060913;--tinta:#f4f6fb;--gris:#97a0b8;--tenue:#283049;--caja:#0d1220;--codigo:#080c18;
+  --azul:#3d8bff;--oro:#f4b359;--rojo:#dd5847;--verde:#64f7b3;--violeta:#9b7bff;--grupo-1:#c8a2fc;--grupo-2:#2ee8d8;--grupo-3:#6b8ae4;--grupo-4:#f167a4;--ok:var(--verde);--ko:var(--rojo);--aviso:var(--oro);
+  --f:Outfit,system-ui,sans-serif;--mono:Mono,ui-monospace,monospace}
+:root[data-tema="claro"]{--fondo:#f7f8fb;--tinta:#121726;--gris:#525c72;--tenue:#cdd4e2;--caja:#fff;--codigo:#fff;
+  --azul:#1f5fe0;--oro:#8f5d02;--rojo:#940500;--verde:#1c7f55;--violeta:#6a43dd;--grupo-1:#7c37be;--grupo-2:#19625b;--grupo-3:#152586;--grupo-4:#630539;--ok:var(--verde);--ko:var(--rojo);--aviso:var(--oro);}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--fondo);color:var(--tinta);font-family:var(--f)}
+body{display:grid;grid-template-columns:auto 1fr;overflow:hidden}
+body.sin-lista{grid-template-columns:1fr}
+body.sin-lista nav{display:none}
+
+nav{width:380px;height:100vh;overflow:auto;border-right:2px solid var(--tenue);background:var(--caja);padding:18px 0 24px}
+nav h1{margin:0 22px 14px;font:700 21px var(--mono);color:var(--gris)}
+nav h2{margin:18px 22px 6px;font:700 15px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--gris)}
+nav button{display:block;width:100%;text-align:left;border:0;background:none;color:var(--tinta);font:400 21px/1.25 var(--mono);padding:7px 22px;cursor:pointer;border-left:4px solid transparent}
+nav button{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+nav button small{display:block;font-size:15px;color:var(--gris);overflow:hidden;text-overflow:ellipsis}
+nav button:hover{background:color-mix(in srgb,var(--azul) 10%,transparent)}
+nav button.aqui{border-left-color:var(--azul);background:color-mix(in srgb,var(--azul) 14%,transparent);font-weight:700}
+nav button:focus-visible{outline:3px solid var(--azul);outline-offset:-3px}
+
+main{height:100vh;display:flex;flex-direction:column;min-width:0}
+header{flex:none;display:flex;align-items:baseline;gap:16px;padding:14px 30px;border-bottom:2px solid var(--tenue);font:400 20px var(--mono);color:var(--gris)}
+header b{color:var(--tinta);font-weight:700}
+#hoja{flex:1;overflow:auto;padding:26px 40px 60px}
+
+/* un documento */
+.md{max-width:1180px;font-size:26px;line-height:1.45}
+.md h1{font:900 54px/1.05 var(--f);letter-spacing:-.02em;margin:0 0 20px}
+.md h2{font:900 34px/1.15 var(--f);letter-spacing:-.01em;margin:36px 0 12px;color:var(--azul)}
+.md h3{font:600 28px var(--f);margin:26px 0 8px}
+.md p{margin:0 0 14px}
+.md ul,.md ol{margin:0 0 14px;padding-left:34px}
+.md li{margin:5px 0}
+.md code{font:400 .86em var(--mono);background:color-mix(in srgb,var(--azul) 13%,transparent);padding:2px 8px;border-radius:7px}
+.md pre{margin:0 0 18px;padding:18px 22px;border:2px solid var(--tenue);border-radius:14px;background:var(--codigo);font:400 21px/1.4 var(--mono);overflow:auto}
+.md pre code{background:none;padding:0;font-size:1em}
+.md a{color:var(--azul);text-decoration:none;border-bottom:2px solid color-mix(in srgb,var(--azul) 45%,transparent);cursor:pointer}
+.md table{border-collapse:collapse;margin:0 0 18px;font-size:22px;width:100%}
+.md th{text-align:left;font:700 16px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--gris);padding:8px 14px;border-bottom:2px solid var(--tenue)}
+.md td{padding:10px 14px;border-bottom:1px solid var(--tenue);vertical-align:top}
+.md td:first-child{width:36%}
+.md td code{overflow-wrap:anywhere}
+.md strong{font-weight:600}
+
+/* un fichero de código */
+.cod{font:400 22px/1.5 var(--mono);white-space:pre;counter-reset:l}
+.cod .l{display:block;padding-left:8px;border-left:4px solid transparent}
+.cod .l::before{counter-increment:l;content:counter(l);display:inline-block;width:3ch;margin-right:22px;text-align:right;color:var(--gris);opacity:.6}
+.cod .l.r{border-left-color:var(--oro)}
+/* el foco: lo que no se está contando se queda, pero no se lee; así se sabe dónde se está */
+.cod .l,.md>*{transition:opacity .45s,filter .45s}
+.foco .l:not(.r),.md.foco>:not(.r){opacity:.3;filter:blur(2px)}
+/* el árbol de carpetas: cada grupo con su color; con el foco, solo el suyo se lee */
+.md pre.arbol{overflow:visible}
+.arbol .t{display:block;white-space:pre;border-left:4px solid transparent;padding-left:8px;--c:var(--gris);transition:opacity .45s,filter .45s,color .45s}
+.arbol .t[data-g="root"]{--c:var(--grupo-1)}.arbol .t[data-g="shared"]{--c:var(--grupo-2)}.arbol .t[data-g="modules"]{--c:var(--grupo-3)}.arbol .t[data-g="frontend"]{--c:var(--grupo-4)}
+:root .md pre.arbol .t.n1{color:var(--c);font-weight:700}
+:root .md pre.arbol.grupo .t:not(.g){opacity:.28;filter:blur(1.5px)}
+:root .md pre.arbol .t.g{color:var(--c);border-left-color:var(--c)}
+:root .md pre.arbol .t.g.n1{font-weight:700}
+/* el cambio en marcha (?vivo=1, con color): el código, sin números, alineado con el de .cod */
+.magia{margin:0;font:400 22px/1.5 var(--mono);padding-left:calc(3ch + 34px);color:var(--tinta)}
+/* una línea que acaba de cambiar en disco (?vivo=1) */
+.cod .l.cambio{animation:cambio 2.4s ease-out}
+@keyframes cambio{0%,35%{background:color-mix(in srgb,var(--oro) 38%,transparent)}100%{background:transparent}}
+/* con el foco puesto, la lista de ficheros también se aparta, hasta que se va a por ella */
+nav{transition:opacity .45s}
+body:has(.foco) nav:not(:hover):not(:focus-within){opacity:.35}
+/* el color de cada trozo lo pone deck/colores.js, con los dos temas: aquí se elige */
+.cod .l span,.md pre span{color:var(--shiki-dark)}
+:root[data-tema="claro"] .cod .l span,:root[data-tema="claro"] .md pre span{color:var(--shiki-light)}
+.falta{font:600 30px var(--f);color:var(--rojo)}
+</style>
+<script src="paletas.js"></script>
+<script src="flavour.js"></script>
+<script>
+// La paleta del deck (paletas.js): la elegida al abrir, y la que mande el deck después.
+aplicarPaletaCSS(paletaElegida());
+addEventListener('message', (e) => {
+  if (e.source !== parent) return;
+  if (e.data?.t === 'paleta' && PALETAS_ORDEN.includes(e.data.paleta)) aplicarPaletaCSS(e.data.paleta);
+  if (e.data?.t === 'tema') setTimeout(() => aplicarPaletaCSS(document.documentElement.dataset.paleta || 'a'));
+});
+</script>
+</head>
+<body>
+<nav aria-label="Ficheros del ejemplo"><h1>ejemplo/bootstrap</h1></nav>
+<main>
+  <header><b id="ruta"></b><span id="tipo"></span></header>
+  <div id="hoja" tabindex="0"></div>
+</main>
+<script>
+// Los ficheros de los que habla la charla, por el paso en el que salen. No es el árbol entero: es por
+// dónde entrar. Todos son rutas de verdad dentro de ejemplo/bootstrap.
+const FICHEROS = [["El encargo",["src/modules/Todos/Todos/Application/Features/Todo/Commands/CompleteTodo.cs"]]];
+const BASE = 'ejemplo/bootstrap/';
+const q = new URLSearchParams(location.search);
+const nav = document.querySelector('nav'), hoja = document.getElementById('hoja');
+if (q.get('lista') === '0') document.body.classList.add('sin-lista');
+
+const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+// Markdown, lo justo para estos documentos: títulos, párrafos, listas, tablas, bloques de código,
+// código en línea, negrita y enlaces. Sin HTML dentro: todo se escapa antes.
+function linea(s) {
+  return esc(s)
+    .replace(/`([^`]+)`/g, '<code>$1</code>')
+    .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+    .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, t, u) => `<a data-ir="${u}">${t}</a>`);
+}
+// Un árbol de carpetas (```tree) se pinta línea a línea, y cada línea sabe a qué grupo pertenece: el
+// primer nivel bajo la raíz («root», «shared», «modules», «frontend»). El foco «Sección|grupo» deja
+// nítido y en su color ese grupo, y difumina el resto. Las raíces sueltas («local/», «tests/») son su grupo.
+function arbol(lineas) {
+  let raiz = '', grupo = '';
+  const filas = lineas.map((l) => {
+    const hijo = l.match(/^[├└]── ([\w.-]+)/);          // un primer nivel: «├── root/»
+    const suelta = l.match(/^([\w.-]+)\//);              // una raíz: «src/», «tests/»
+    if (suelta) { raiz = suelta[1]; grupo = raiz; }
+    else if (hijo && raiz === 'src') grupo = hijo[1];     // lo de más abajo se queda en el grupo de arriba
+    return `<span class="t${hijo ? ' n1' : ''}" data-g="${esc(grupo)}">${esc(l) || ' '}</span>`;
+  });
+  return `<pre class="arbol"><code data-lang="tree" data-color="1">${filas.join('')}</code></pre>`;
+}
+function markdown(texto) {
+  const out = []; let L = texto.replace(/\r/g, '').split('\n');
+  // La cabecera (front matter) de un documento sale como un bloque de YAML, con su título para poder
+  // enfocarla (?l=Cabecera): sin esto, el --- y sus claves se leerían como un párrafo.
+  if (L[0] === '---') {
+    const fin = L.indexOf('---', 1);
+    if (fin > 0) { out.push(`<h2>Cabecera</h2><pre><code data-lang="yaml">${esc(L.slice(1, fin).join('\n'))}</code></pre>`); L = L.slice(fin + 1); }
+  }
+  for (let i = 0; i < L.length; i++) {
+    const l = L[i];
+    if (l.startsWith('```')) {
+      const lang = l.slice(3).trim(); const c = []; for (i++; i < L.length && !L[i].startsWith('```'); i++) c.push(L[i]);
+      if (lang === 'tree') { out.push(arbol(c)); continue; }
+      out.push(`<pre><code data-lang="${esc(lang)}">${esc(c.join('\n'))}</code></pre>`); continue;
+    }
+    const h = l.match(/^(#{1,3}) (.+)$/);
+    if (h) { out.push(`<h${h[1].length}>${linea(h[2])}</h${h[1].length}>`); continue; }
+    if (/^\|.*\|$/.test(l) && /^\|[\s:|-]+\|$/.test(L[i + 1] ?? '')) {
+      const celdas = (f) => f.slice(1, -1).split('|').map((c) => c.trim());
+      const cab = celdas(l); const filas = [];
+      for (i += 2; i < L.length && /^\|.*\|$/.test(L[i]); i++) filas.push(celdas(L[i]));
+      i--;
+      out.push(`<table><thead><tr>${cab.map((c) => `<th>${linea(c)}</th>`).join('')}</tr></thead><tbody>${filas.map((f) => `<tr>${f.map((c) => `<td>${linea(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`);
+      continue;
+    }
+    if (/^(\s*)([-*]|\d+\.) /.test(l)) {
+      const ord = /^\s*\d+\. /.test(l); const items = [];
+      for (; i < L.length && (/^(\s*)([-*]|\d+\.) /.test(L[i]) || (/^\s{2,}\S/.test(L[i]) && items.length)); i++) {
+        if (/^(\s*)([-*]|\d+\.) /.test(L[i])) items.push(L[i].replace(/^(\s*)([-*]|\d+\.) /, '')); else items[items.length - 1] += ' ' + L[i].trim();
+      }
+      i--;
+      out.push(`<${ord ? 'ol' : 'ul'}>${items.map((x) => `<li>${linea(x)}</li>`).join('')}</${ord ? 'ol' : 'ul'}>`);
+      continue;
+    }
+    if (!l.trim()) continue;
+    const p = [l];
+    while (i + 1 < L.length && L[i + 1].trim() && !/^(#{1,3} |```|\||(\s*)([-*]|\d+\.) )/.test(L[i + 1])) p.push(L[++i]);
+    out.push(`<p>${linea(p.join(' '))}</p>`);
+  }
+  return out.join('\n');
+}
+
+// El color lo da deck/colores.js cuando carga (es un módulo, y llega después). Mientras tanto, y
+// si no llega (sin Vite no carga), el código sale en un solo color.
+let colorear = null;
+const coloresListos = new Promise((ok) => { window.coloresListos = ok; });
+async function pintarCodigo(f, lineas) {
+  let html = null;
+  try { html = await colorear?.(lineas.join('\n'), f); } catch { /* una gramática que falla: sin color */ }
+  if (actual !== f) return;
+  hoja.innerHTML = `<div class="cod">${lineas.map((l, k) => `<span class="l">${(html ? html[k] : esc(l)) || ' '}</span>`).join('')}</div>`;
+  enfocar(foco, false);
+}
+// El foco. En código, líneas («8-12,20-23»); en un documento, el texto de un título: su sección.
+// Vacío, todo se ve igual.
+let foco = '';
+function enfocar(que, suave = true) {
+  foco = que || '';
+  const cod = hoja.querySelector('.cod'), md = hoja.querySelector('.md');
+  let primero = null;
+  if (cod) {
+    const tramos = foco.split(',').map((t) => t.split('-').map(Number)).filter(([de]) => de > 0);
+    [...cod.children].forEach((l, k) => l.classList.toggle('r', tramos.some(([de, a]) => k + 1 >= de && k + 1 <= (a || de))));
+    primero = cod.querySelector('.r');
+    cod.classList.toggle('foco', !!primero);
+    // Con varias partes, se centra el conjunto si cabe entero: se ven todas a la vez.
+    const ultimo = [...cod.querySelectorAll('.r')].pop();
+    if (primero && ultimo !== primero && ultimo.offsetTop + ultimo.offsetHeight - primero.offsetTop < hoja.clientHeight) {
+      hoja.scrollTo({ top: (primero.offsetTop + ultimo.offsetTop + ultimo.offsetHeight) / 2 - hoja.clientHeight / 2, behavior: suave ? 'smooth' : 'auto' });
+      return;
+    }
+  } else if (md) {
+    const [seccion, grupo = ''] = foco.split('|');
+    const titulos = [...md.querySelectorAll('h2, h3')];
+    const titulo = seccion && titulos.find((h) => h.textContent.toLowerCase().includes(seccion.toLowerCase()));
+    for (const a of md.querySelectorAll('pre.arbol')) {
+      a.classList.toggle('grupo', !!grupo);
+      for (const t of a.querySelectorAll('.t')) t.classList.toggle('g', !!grupo && t.dataset.g === grupo);
+    }
+    for (const e of md.children) e.classList.remove('r');
+    // La sección: el título y lo que le sigue, hasta el siguiente título de su nivel o superior.
+    for (let e = titulo; e; e = e.nextElementSibling) {
+      if (e !== titulo && /^H[1-3]$/.test(e.tagName) && e.tagName <= titulo.tagName) break;
+      e.classList.add('r');
+    }
+    primero = titulo || null;
+    md.classList.toggle('foco', !!primero);
+  }
+  if (primero) primero.scrollIntoView({ block: cod ? 'center' : 'start', behavior: suave ? 'smooth' : 'auto' });
+  else if (suave) hoja.scrollTo({ top: 0, behavior: 'smooth' });
+}
+async function pintarBloques() {
+  for (const c of hoja.querySelectorAll('.md pre code[data-lang]:not([data-color])')) {
+    let html = null;
+    try { html = await colorear?.(c.textContent, c.dataset.lang); } catch { /* sin color */ }
+    if (html) { c.innerHTML = html.join('\n'); c.dataset.color = '1'; }
+  }
+}
+
+let actual = '', pintado = null, leido = null;
+async function abrir(f, resaltar) {
+  actual = f; foco = resaltar || '';
+  for (const b of nav.querySelectorAll('button')) b.classList.toggle('aqui', b.dataset.f === f);
+  nav.querySelector('button.aqui')?.scrollIntoView({ block: 'nearest' });
+  document.getElementById('ruta').textContent = f;
+  let texto = null;
+  try { const r = await fetch(BASE + f, { cache: 'no-store' }); if (r.ok && !(r.headers.get('content-type') ?? '').includes('text/html')) texto = (await r.text()).replace(/^﻿/, ''); } catch { /* no responde */ }
+  if (actual !== f) return;
+  hoja.scrollTop = 0;
+  if (texto === null) {
+    document.getElementById('tipo').textContent = '';
+    hoja.innerHTML = `<p class="falta">No existe ${esc(BASE + f)}</p>`;
+    return;
+  }
+  const lineas = texto.replace(/\n$/, '').split('\n');
+  leido = lineas;
+  document.getElementById('tipo').textContent = `${lineas.length} líneas`;
+  if (/\.md$/i.test(f)) { pintado = null; hoja.innerHTML = `<div class="md">${markdown(texto)}</div>`; enfocar(foco, false); await pintarBloques(); }
+  else { pintado = [f, lineas]; await pintarCodigo(f, lineas); }
+}
+// ?vivo=1: el fichero de código abierto se vuelve a leer cada segundo. Si ha cambiado, se repinta
+// con el mismo foco y las líneas distintas parpadean: quien mira ve el cambio que acaba de hacerse.
+if (q.get('vivo')) setInterval(async () => {
+  if (!pintado) return;
+  const f = actual;
+  let texto = null;
+  try { const r = await fetch(BASE + f, { cache: 'no-store' }); if (r.ok) texto = (await r.text()).replace(/^﻿/, ''); } catch { return; }
+  if (texto === null || actual !== f) return;
+  const lineas = texto.replace(/\n$/, '').split('\n');
+  const antes = leido ?? [];
+  if (lineas.length === antes.length && lineas.every((l, k) => l === antes[k])) return;
+  leido = lineas; pintado = [f, lineas];
+  const arriba = hoja.scrollTop;
+  // Con color, el cambio se anima como el «magic move» de Slidev: el código viejo se transforma en el
+  // nuevo delante de quien mira. Después se repinta normal, con sus números de línea y su foco.
+  if (window.moverCodigo && colorear && antes.length) {
+    const magia = document.createElement('pre');
+    magia.className = 'magia';
+    hoja.replaceChildren(magia);
+    hoja.scrollTop = arriba;
+    try { await window.moverCodigo(magia, antes.join('\n'), lineas.join('\n'), f, document.documentElement.dataset.tema); } catch { /* sin animación */ }
+    if (actual !== f) return;
+  }
+  await pintarCodigo(f, lineas);
+  hoja.scrollTop = arriba;
+  [...hoja.querySelectorAll('.cod .l')].forEach((l, k) => l.classList.toggle('cambio', lineas[k] !== antes[k]));
+}, 1000);
+// Cuando llega el color, se repinta lo que ya estaba abierto.
+coloresListos.then((c) => { colorear = c; if (pintado) pintarCodigo(...pintado); else pintarBloques(); });
+
+for (const [grupo, lista] of FICHEROS) {
+  const h = document.createElement('h2'); h.textContent = grupo; nav.appendChild(h);
+  for (const f of lista) {
+    const b = document.createElement('button'); b.dataset.f = f;
+    const corte = f.lastIndexOf('/');
+    b.append(f.slice(corte + 1));
+    if (corte > 0) { const s = document.createElement('small'); s.textContent = f.slice(0, corte + 1); b.appendChild(s); }
+    b.addEventListener('click', () => abrir(f));
+    nav.appendChild(b);
+  }
+}
+// Un enlace de un documento a otro fichero del repo se abre aquí mismo. Un clic en cualquier otro
+// sitio de la hoja quita el foco, o lo vuelve a poner donde estaba.
+let focoAnterior = '';
+hoja.addEventListener('click', (e) => {
+  const a = e.target.closest('a[data-ir]');
+  if (!a) { if (foco) { focoAnterior = foco; enfocar(''); } else if (focoAnterior) enfocar(focoAnterior); return; }
+  const u = a.dataset.ir;
+  if (/^https?:/.test(u)) { window.open(u, '_blank', 'noopener'); return; }
+  const partes = (actual.includes('/') ? actual.slice(0, actual.lastIndexOf('/') + 1) : '') + u.split('#')[0];
+  const ruta = []; for (const p of partes.split('/')) { if (p === '..') ruta.pop(); else if (p && p !== '.') ruta.push(p); }
+  abrir(ruta.join('/'));
+});
+// El mando: AvPág y RePág son del deck, no del fichero.
+addEventListener('keydown', (e) => {
+  if ((e.key === 'PageDown' || e.key === 'PageUp') && parent !== window) { e.preventDefault(); try { parent.dispatchEvent(new KeyboardEvent('keydown', { key: e.key })); parent.focus(); } catch { /* otro origen */ } }
+  else if (e.key === 't' || e.key === 'T') document.documentElement.dataset.tema = document.documentElement.dataset.tema === 'claro' ? 'oscuro' : 'claro';
+});
+addEventListener('message', (e) => { if (e.data?.t === 'foco' && e.source === parent) enfocar(String(e.data.l ?? '')); });
+addEventListener('message', (e) => { if (e.data?.t === 'tema' && (e.data.tema === 'claro' || e.data.tema === 'oscuro')) document.documentElement.dataset.tema = e.data.tema; });
+
+abrir(q.get('f') || 'ARCHITECTURE.md', q.get('l'));
+</script>
+<link rel="stylesheet" href="colores.css">
+<script type="module" src="colores.js"></script>
+</body>
+</html>

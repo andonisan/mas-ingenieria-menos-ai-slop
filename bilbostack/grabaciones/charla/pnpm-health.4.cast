@@ -1,0 +1,5 @@
+{"version":2,"width":53,"height":24,"timestamp":1796471627,"command":"pnpm health"}
+[0,"o","\u001b[36mcharla\u001b[0m \u001b[33m$\u001b[0m pnpm health\r\n"]
+[0,"o","\u001b[?2004l\r"]
+[3.2,"o","✓ Run       Recursos caídos: 0 (baseline ≤ 0)\r\n"]
+[3.2,"o","✓ Observe   Órdenes trazadas: 104\r\n✓ Document  Guion y deck desfasados: 0 (baseline ≤ 0)\r\n✓ Design    Violaciones conocidas (baseline): 1 (baseline ≤ 1)\r\n✓ Design    Violaciones de límites nuevas: 0 (baseline ≤ 0)\r\n✓ Test      Tests en rojo: 0 (baseline ≤ 0)\r\n✓ Test      Cobertura de ramas: 100% (baseline ≥ 100%)\r\n✓ Test      Cobertura de líneas: 100% (baseline ≥ 100%)\r\n✓ Test      Mutantes que mueren: 7.69% (baseline ≥ 7.69%)\r\n✓ Test      Propiedades que fallan: 1 (baseline ≤ 1)\r\n"]

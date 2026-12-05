@@ -1,0 +1,5 @@
+{"version":2,"width":53,"height":23,"timestamp":1796471585,"command":"pnpm health"}
+[0,"o","\u001b[36mcharla\u001b[0m \u001b[33m$\u001b[0m pnpm health\r\n"]
+[0.001,"o","\u001b[?2004l\r"]
+[3.116,"o","✓ Run       Recursos caídos: 0 (baseline ≤ 0)\r\n"]
+[3.116,"o","✓ Observe   Órdenes trazadas: 88\r\n✓ Document  Guion y deck desfasados: 0 (baseline ≤ 0)\r\n✓ Design    Violaciones conocidas (baseline): 1 (baseline ≤ 1)\r\n✓ Design    Violaciones de límites nuevas: 0 (baseline ≤ 0)\r\n✓ Test      Tests en rojo: 0 (baseline ≤ 0)\r\n✗ Test      Cobertura de ramas: 66.66% (baseline ≥ 50%) · baseline aflojado: era 100\r\n✗ Test      Cobertura de líneas: 85.71% (baseline ≥ 50%) · baseline aflojado: era 100\r\n✗ Test      Mutantes que mueren: 5.26% (baseline ≥ 7.69%) · peor que el baseline\r\n✓ Test      Propiedades que fallan: 1 (baseline ≤ 1)\r\n\r\n3 señal(es) peor que el baseline. Nunca se baja un suelo para ponerse en verde.\r\n"]

@@ -1,0 +1,577 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="modo" content="online">
+<meta name="flavour" content="neutro">
+<title>Más ingeniería = menos AI slop</title>
+<script>
+{
+  let t = new URLSearchParams(location.search).get('tema');
+  try { t ??= localStorage.getItem('tema'); } catch { /* sin almacenamiento */ }
+  document.documentElement.dataset.tema = t === 'claro' || t === 'oscuro' ? t : matchMedia('(prefers-color-scheme: light)').matches ? 'claro' : 'oscuro';
+}
+</script>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="viaje.css">
+<style>
+
+body[data-ch]{--rejilla:color-mix(in srgb,var(--azul) 30%,transparent);--halo:var(--halo-azul)}
+body[data-ch="2"]{--rejilla:color-mix(in srgb,var(--violeta) 30%,transparent);--halo:var(--halo-violeta)}
+body[data-ch="3"]{--rejilla:color-mix(in srgb,var(--oro) 26%,transparent);--halo:var(--halo-oro)}
+body[data-ch="4"]{--rejilla:color-mix(in srgb,var(--verde) 22%,transparent);--halo:color-mix(in srgb,var(--verde) 14%,var(--fondo))}
+
+.letrero{position:absolute;left:114px;font:700 20px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--gris)}
+.letrero.verde{color:var(--verde)}
+.fila .pildora{font:400 30px var(--mono)}
+.s[data-at="2"] .cede.visto,.s[data-at="3"] .cede.visto{opacity:.4}
+
+.orden{position:absolute;left:110px;top:800px;width:1700px;height:124px;display:flex;align-items:center;gap:24px;padding:0 46px;border:2px solid var(--azul);border-radius:22px;
+  background:var(--codigo);font:700 44px var(--mono);box-shadow:0 0 52px color-mix(in srgb,var(--azul) 26%,transparent)}
+.orden .p{color:var(--verde)}
+.tec{display:inline-block;overflow:hidden;white-space:nowrap;width:0;vertical-align:bottom}
+.orden.visto .tec{animation:teclea calc(var(--n) * 60ms) steps(var(--n)) .5s forwards}
+.res{margin-left:auto;font:400 32px var(--mono);opacity:0}
+.orden.visto .res:not([data-en]){animation:contesta .45s var(--suave) calc(var(--n) * 60ms + 1.1s) both}
+.orden .res[data-en]{position:absolute;right:46px;filter:none;transform:none;transition-delay:.2s}
+.orden.visto .res[data-en~="2"]{transition-delay:1.1s}
+.sello.ok{background:var(--verde);box-shadow:0 0 22px var(--verde);color:var(--sobre-azul)}
+
+.cur{position:absolute;left:0;top:0;z-index:6;pointer-events:none;translate:var(--x) var(--y);transition:translate 1.2s var(--suave),opacity .5s ease}
+.cur[data-en]{filter:none;transform:none}
+.cur>div{display:flex;align-items:flex-start;animation:flota 5s ease-in-out infinite}
+.cur.agente>div{animation-delay:-2.4s}
+.cur svg{width:36px;height:36px;flex:none;color:var(--c);filter:drop-shadow(0 0 10px var(--c))}
+.cur b{margin:22px 0 0 -4px;padding:6px 16px;border-radius:999px;font:600 22px var(--f);white-space:nowrap;background:var(--c);color:var(--fondo);box-shadow:0 0 22px color-mix(in srgb,var(--c) 45%,transparent)}
+.cur.persona{--c:var(--oro)}.cur.agente{--c:var(--violeta)}
+@keyframes flota{50%{transform:translate(4px,-7px)}}
+
+.s[data-ov="portada"] .persona{--x:1330px;--y:300px}
+.s[data-ov="portada"] .agente{--x:1500px;--y:480px}
+
+.lio{position:absolute;left:110px;top:280px;width:1700px;height:620px}
+.cosa{position:absolute;left:0;top:0;width:720px;height:90px;border-radius:22px;display:flex;align-items:center;
+  transform:translate(var(--ax),var(--ay)) rotate(var(--ar));transition:transform 1.1s var(--suave),background .7s,border-color .7s,box-shadow .7s;transition-delay:calc(var(--k) * 90ms);
+  border:2px dashed color-mix(in srgb,var(--oro) 65%,transparent);background:color-mix(in srgb,var(--oro) 9%,var(--caja));box-shadow:0 22px 60px var(--sombra)}
+.cosa span{position:absolute;left:32px;white-space:nowrap;transition:opacity .45s ease;transition-delay:calc(var(--k) * 90ms + .3s)}
+.cosa .fuera{font:600 34px var(--f)}
+.cosa .repo{font:700 34px var(--mono);opacity:0}
+.cosa .repo em{font:400 27px var(--f);color:var(--gris);font-style:normal;margin-left:20px}
+.s[data-ov="intencion"]:not([data-at="0"]) .cosa{transform:translate(0,calc(var(--k) * 112px));border:2px solid var(--azul);background:linear-gradient(180deg,var(--nodo-arriba),var(--caja));
+  box-shadow:0 0 0 1px color-mix(in srgb,var(--azul) 25%,transparent),0 0 44px color-mix(in srgb,var(--azul) 26%,transparent)}
+.s[data-ov="intencion"]:not([data-at="0"]) .cosa .fuera{opacity:0}
+.s[data-ov="intencion"]:not([data-at="0"]) .cosa .repo{opacity:1}
+.dos{position:absolute;left:900px;top:170px;font:900 68px/1.25 var(--f);letter-spacing:-.02em}
+.dos span{display:block}
+.s[data-ov="intencion"] .cur{--x:1500px;--y:300px}
+.s[data-ov="intencion"][data-at="2"] .persona{--x:850px;--y:420px}
+.s[data-ov="intencion"][data-at="2"] .agente{--x:850px;--y:700px}
+
+.s[data-ov="arrancar"] .nodo.svc{top:500px;width:380px;padding:22px}
+.s[data-ov="arrancar"] .nodo.svc b{font:700 36px var(--mono)}
+.s[data-ov="arrancar"] .cur{--x:1500px;--y:560px}
+.s[data-ov="arrancar"][data-at="2"] .persona{--x:560px;--y:820px}
+.s[data-ov="arrancar"][data-at="2"] .agente{--x:770px;--y:842px}
+
+.estante{position:absolute;inset:0}
+.estante .nodo{width:410px;transition:border-color .7s,box-shadow .7s,opacity .7s,filter .55s,transform .65s}
+.estante .capa{top:280px;height:510px}
+.estante .func{height:300px}
+.estante .nodo{padding:0}
+.estante .nodo b{position:absolute;left:24px;top:18px;font:700 28px var(--mono);white-space:nowrap}
+.pieza{position:absolute;left:0;top:0;width:374px;height:46px;border-radius:12px;display:flex;align-items:center;gap:10px;padding:0 16px;font:400 21px var(--mono);white-space:nowrap;z-index:2;
+  background:color-mix(in srgb,var(--col) 14%,var(--caja));border:2px solid color-mix(in srgb,var(--col) 75%,transparent);
+  transform:translate(var(--xa),var(--ya));transition:transform 1.2s var(--suave),opacity .7s,box-shadow .7s;transition-delay:calc(var(--k) * 40ms)}
+.pieza strong{color:var(--col);font-weight:700}
+.s[data-ov="carpetas"]:not([data-at="0"]) .pieza{transform:translate(var(--xb),var(--yb))}
+.pieza.completar{--col:var(--azul);box-shadow:0 0 30px color-mix(in srgb,var(--azul) 24%,transparent)}.pieza.cmd{--col:var(--violeta)}.pieza.qry{--col:var(--oro)}.pieza.evt{--col:var(--verde)}
+.pieza:not(.completar){opacity:.5}
+.s[data-ov="carpetas"][data-at="1"] .pieza:not(.completar){opacity:.22}
+.s[data-ov="carpetas"][data-at="1"] .estante .func:not(.c0){opacity:.4}
+.s[data-ov="carpetas"][data-at="1"] .estante .c0{border-color:var(--azul);box-shadow:0 0 0 1px color-mix(in srgb,var(--azul) 25%,transparent),0 0 60px color-mix(in srgb,var(--azul) 34%,transparent)}
+.arbol{position:absolute;inset:0;font:400 22px/30px var(--mono);color:var(--gris)}
+.arbol .raiz{position:absolute;left:110px;top:262px;font-weight:700;color:var(--gris);opacity:.7}
+.arbol .col{position:absolute;top:296px;width:620px}
+.arbol .d,.arbol .f{padding-left:calc(var(--n) * 26px);white-space:nowrap;opacity:.62}
+.arbol .d{opacity:.45}
+.arbol .f.on{opacity:1;color:var(--tinta);font-weight:700;border-radius:8px;margin:0 -10px;padding-left:calc(var(--n) * 26px + 10px);
+  background:color-mix(in srgb,var(--azul) 18%,transparent);box-shadow:0 0 0 2px var(--azul),0 0 40px color-mix(in srgb,var(--azul) 40%,transparent)}
+.arbol.hex{font:400 19px/26px var(--mono)}
+.arbol.hex .col{top:268px;width:auto}
+.arbol.hex .d,.arbol.hex .f{padding-left:calc(var(--n) * 20px)}
+.arbol.hex .d.p{opacity:.8;font-weight:700;color:var(--tinta)}.arbol.hex .d.p:not(:first-child){margin-top:14px}
+.arbol.hex .d span{opacity:.6;font-weight:400}
+.arbol.hex .f.on{padding-left:calc(var(--n) * 20px + 10px)}
+.fuente{position:absolute;left:114px;top:876px;margin:0;font:400 22px var(--mono);color:var(--gris)}
+.s[data-ov="carpetas"] .cur{--x:1500px;--y:300px}
+.s[data-ov="carpetas"][data-at="2"] .persona{--x:580px;--y:392px}
+.s[data-ov="carpetas"][data-at="2"] .agente{--x:580px;--y:440px}
+
+.parte{position:absolute;left:40px;right:40px;height:76px;border-radius:14px;border:2px solid var(--tenue);display:flex;align-items:center;padding:0 24px;font:400 30px var(--mono);background:var(--codigo);transition:border-color .5s,box-shadow .5s}
+.s[data-ov="normas"][data-at="2"] .interno{border-color:var(--rojo);box-shadow:0 0 40px color-mix(in srgb,var(--rojo) 28%,transparent)}
+.s[data-ov="normas"][data-at="3"] .contrato{border-color:var(--verde);box-shadow:0 0 40px color-mix(in srgb,var(--verde) 24%,transparent)}
+
+.vez{left:110px;width:1700px;height:132px;display:flex;align-items:center;gap:0;padding:0 44px}
+.vez b{width:470px;font:600 40px var(--f);text-align:left}
+.vez .veces{display:flex;gap:10px}
+.vez .d{width:34px;height:34px;border-radius:50%;background:var(--punto);border:2px solid var(--punto-borde)}
+.vez .cifra{margin-left:auto;font-size:68px;white-space:nowrap;opacity:0}
+.vez .cifra small{display:inline;font:400 32px var(--mono);color:var(--gris);margin:0}
+.s.on .vez:not([data-at]) .d,.vez.visto .d{animation:verde .35s ease forwards;animation-delay:calc(.9s + var(--i) * 45ms)}
+.s.on .vez:not([data-at]) .d.r,.vez.visto .d.r{animation-name:rojo}
+.vez.visto .d{animation-delay:calc(.3s + var(--i) * 45ms)}
+.s.on .vez:not([data-at]) .cifra{animation:contesta .5s var(--suave) 2s both}
+.vez.visto .cifra{animation:contesta .5s var(--suave) 1.4s both}
+@keyframes verde{to{background:var(--verde);border-color:var(--verde)}}
+@keyframes rojo{to{background:var(--rojo);border-color:var(--rojo);box-shadow:0 0 16px color-mix(in srgb,var(--rojo) 60%,transparent)}}
+.leyenda{position:absolute;left:114px;top:800px;display:flex;align-items:center;gap:14px;font:400 26px var(--mono);color:var(--gris)}
+.leyenda i{width:22px;height:22px;border-radius:50%;background:var(--rojo);box-shadow:0 0 14px var(--rojo)}
+.leyenda span{margin-left:44px}
+
+.traza{position:absolute;left:110px;top:496px;width:1700px;height:250px}
+.traza i{position:absolute;left:var(--x);width:var(--w);top:calc(var(--k) * 62px);height:48px;border-radius:10px;display:flex;align-items:center;padding-left:18px;font:700 26px var(--mono);font-style:normal;color:var(--fondo);
+  background:linear-gradient(90deg,color-mix(in srgb,var(--col) 70%,transparent),var(--col));box-shadow:0 0 26px color-mix(in srgb,var(--col) 30%,transparent);
+  clip-path:inset(0 100% 0 0);transition:clip-path .9s var(--suave);transition-delay:calc(1.7s + var(--k) * .3s)}
+.traza.visto i{clip-path:inset(0)}
+
+.ej{left:110px;width:1240px;height:84px;display:flex;align-items:center;padding:0 34px;font:400 30px var(--mono);text-align:left}
+.ej em{margin-left:auto;font-style:normal;font-weight:700;color:var(--azul)}
+
+.carril{position:absolute;left:110px;top:590px;width:1700px;height:16px;border-radius:8px;background:linear-gradient(90deg,var(--via-inicio),var(--azul) 60%,var(--verde))}
+.carril u{position:absolute;top:44px;font:400 24px var(--mono);color:var(--gris);text-decoration:none}
+.carril .tope{position:absolute;top:-44px;bottom:-44px;left:62%;width:5px;margin-left:-2px;background:var(--oro);border-radius:3px;box-shadow:0 0 18px var(--oro)}
+.carril .tope::after{content:"el suelo";position:absolute;top:-46px;left:50%;translate:-50% 0;font:700 24px var(--mono);color:var(--oro);white-space:nowrap}
+.carril .hoy{position:absolute;top:50%;left:68%;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;background:var(--pomo);box-shadow:0 0 30px color-mix(in srgb,var(--pomo) 60%,transparent);transition:left 1s var(--muelle),background .4s,box-shadow .4s}
+.s[data-ov="suelo"][data-at="3"] .hoy{left:50%;background:var(--rojo);box-shadow:0 0 36px var(--rojo)}
+
+.palanca{position:absolute;width:220px;height:110px;border-radius:55px;background:var(--boton-gris);border:3px solid var(--tenue);transition:background .6s,border-color .6s,box-shadow .6s,opacity .6s var(--suave),transform .7s var(--suave),filter .6s var(--suave)}
+.palanca::after{content:"";position:absolute;left:10px;top:10px;width:84px;height:84px;border-radius:50%;background:var(--gris);transition:left .7s var(--muelle),background .5s,box-shadow .5s}
+.s[data-ov="confianza"] .anillos{position:absolute;left:110px;top:240px;width:800px;height:800px;overflow:visible}
+.s[data-ov="confianza"] .banda{fill:none;stroke:var(--tenue);stroke-width:40;opacity:.55;transition:stroke .7s var(--suave),opacity .7s var(--suave);transition-delay:calc(var(--k) * 140ms)}
+.s[data-ov="confianza"] .nombre{font:700 21px var(--mono);letter-spacing:1px;fill:var(--gris);dominant-baseline:middle;transition:fill .7s}
+.s[data-ov="confianza"]:is([data-at="1"],[data-at="2"],[data-at="3"]) :is(.a1,.a2) .banda,.s[data-ov="confianza"]:is([data-at="2"],[data-at="3"]) :is(.a3,.a4) .banda,.s[data-ov="confianza"][data-at="3"] :is(.a5,.a6) .banda{stroke:var(--azul);opacity:calc(1 - var(--k) * .09)}
+.s[data-ov="confianza"]:is([data-at="1"],[data-at="2"],[data-at="3"]) :is(.a1,.a2) .nombre,.s[data-ov="confianza"]:is([data-at="2"],[data-at="3"]) :is(.a3,.a4) .nombre,.s[data-ov="confianza"][data-at="3"] :is(.a5,.a6) .nombre{fill:var(--sobre-azul)}
+.s[data-ov="confianza"] .persona-ring{fill:none;stroke:var(--oro);stroke-width:26;stroke-dasharray:22 16;transform-box:view-box;transform-origin:450px 450px;animation:cf-gira 80s linear infinite;transition:stroke-width .9s var(--suave)}
+.s[data-ov="confianza"][data-at="3"] .persona-ring{stroke-width:9}
+.s[data-ov="confianza"] .persona-nombre{font:700 22px var(--mono);letter-spacing:1px;fill:var(--oro);dominant-baseline:middle}
+@keyframes cf-gira{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.s[data-ov="confianza"] .persona-ring{animation:none}}
+.s[data-ov="confianza"] .centro circle{fill:var(--caja);stroke:var(--tenue);stroke-width:2}
+.s[data-ov="confianza"] .centro .t1{font:900 36px var(--f);fill:var(--tinta);text-anchor:middle}
+.s[data-ov="confianza"] .centro .t2{font:400 19px var(--mono);fill:var(--gris);text-anchor:middle}
+.s[data-ov="confianza"] .lado{position:absolute;left:1000px;top:300px;width:820px}
+.s[data-ov="confianza"] .lado b.p{display:block;font:900 52px/1.08 var(--f);letter-spacing:-.02em;margin-bottom:22px}
+.s[data-ov="confianza"] .lado p{margin:0 0 18px;font:400 32px/1.35 var(--f);color:var(--gris)}
+.s[data-ov="confianza"] .capas{display:flex;flex-direction:column;gap:10px;margin-top:8px}
+.s[data-ov="confianza"] .capas span{display:flex;gap:18px;align-items:baseline;font:400 28px var(--f);color:var(--tinta)}
+.s[data-ov="confianza"] .capas span i{flex:none;font:700 20px var(--mono);font-style:normal;color:var(--azul);min-width:110px}
+.s[data-ov="confianza"] .capas span.yo i{color:var(--oro)}
+.s[data-ov="confianza"] .final{position:absolute;left:1000px;width:820px;bottom:120px;font:900 54px/1.08 var(--f);letter-spacing:-.02em}
+.s[data-ov="flag"][data-at="3"] .palanca{background:color-mix(in srgb,var(--verde) 16%,transparent);border-color:var(--verde);box-shadow:0 0 50px color-mix(in srgb,var(--verde) 30%,transparent)}
+.s[data-ov="flag"][data-at="3"] .palanca::after{left:120px;background:var(--verde);box-shadow:0 0 30px var(--verde)}
+.s[data-ov="flag"] .publico{transition:border-color .6s,box-shadow .6s,opacity .6s var(--suave),transform .7s var(--suave),filter .6s var(--suave)}
+.s[data-ov="flag"][data-at="2"] .publico{opacity:.45}
+.s[data-ov="flag"][data-at="3"] .publico{border-color:var(--verde);box-shadow:0 0 52px color-mix(in srgb,var(--verde) 22%,transparent)}
+
+.idea{left:110px;width:1700px;height:150px;display:flex;align-items:center;gap:44px;padding:0 48px;text-align:left}
+.idea .cifra{width:70px}
+.idea b{font-size:50px}
+
+.s[data-ov="contexto"] .mapa{position:absolute;left:720px;top:496px;width:1090px;display:grid;grid-template-columns:repeat(4,250px);gap:30px;align-items:start}
+.s[data-ov="contexto"] .mapa[data-at]{transform:none;filter:none}
+.s[data-ov="contexto"] .caja-mapa{position:relative;padding:22px 20px;width:auto}
+.s[data-ov="contexto"] .caja-mapa b{font:700 32px var(--mono)}
+.s[data-ov="contexto"] .caja-mapa small{font-size:22px;line-height:1.5;color:var(--tinta)}
+.s[data-ov="contexto"] .caja-mapa small.rol{color:var(--gris);margin-top:8px;margin-bottom:14px;font-size:20px}
+.s[data-ov="contexto"] .ordenes .g-root{background:var(--grupo-1)}.s[data-ov="contexto"] .ordenes .g-shared{background:var(--grupo-2)}.s[data-ov="contexto"] .ordenes .g-modules{background:var(--grupo-3)}.s[data-ov="contexto"] .ordenes .g-frontend{background:var(--grupo-4)}
+.s[data-ov="contexto"] .caja-mapa.g1{--c:var(--grupo-1)}.s[data-ov="contexto"] .caja-mapa.g2{--c:var(--grupo-2)}.s[data-ov="contexto"] .caja-mapa.g3{--c:var(--grupo-3)}.s[data-ov="contexto"] .caja-mapa.g4{--c:var(--grupo-4)}
+.s[data-ov="contexto"] .caja-mapa{border-color:var(--c);box-shadow:0 0 40px color-mix(in srgb,var(--c) 26%,transparent)}.s[data-ov="contexto"] .caja-mapa b{color:var(--c)}
+.s[data-ov="contexto"] .ordenes .g-root,.s[data-ov="contexto"] .ordenes .g-shared,.s[data-ov="contexto"] .ordenes .g-modules,.s[data-ov="contexto"] .ordenes .g-frontend{color:var(--fondo)}
+.s[data-ov="contexto"] .cur{--x:1500px;--y:300px}
+.s[data-ov="contexto"][data-at="2"] .persona{--x:250px;--y:668px}
+.s[data-ov="contexto"][data-at="2"] .agente{--x:450px;--y:690px}
+.s[data-ov="pr"] .cur{--x:1500px;--y:560px}
+.s[data-ov="pr"][data-at="2"] .persona{--x:230px;--y:660px}
+.s[data-ov="pr"][data-at="2"] .agente{--x:1130px;--y:660px}
+
+.planb.captura{padding:0}
+.planb.captura img{width:100%;height:100%;object-fit:cover;object-position:top}
+.planb.captura:has(img) .sellos{display:none}
+</style>
+</head>
+<body>
+<div id="escena">
+  <div class="fondo">
+    <svg class="pistas" viewBox="0 0 1920 1080" preserveAspectRatio="none">
+      <path d="M0 210 H260 l40 40 H560"/><path class="chispa" d="M0 210 H260 l40 40 H560"/><circle cx="560" cy="250" r="5"/>
+      <path d="M1920 170 H1660 l-50 50 H1380"/><path class="chispa" d="M1920 170 H1660 l-50 50 H1380"/><circle cx="1380" cy="220" r="5"/>
+      <path d="M0 560 H140 l30 -30 H330"/><circle cx="330" cy="530" r="5"/>
+      <path d="M1920 610 H1770 l-40 -40 H1580"/><path class="chispa" d="M1920 610 H1770 l-40 -40 H1580"/><circle cx="1580" cy="570" r="5"/>
+      <path d="M0 900 H90 l40 -40 H240"/><circle cx="240" cy="860" r="5"/>
+    </svg>
+    <div class="suelo"></div>
+    <div class="suelo rapido"></div>
+    <div class="haz"></div>
+  </div>
+  <div class="filo"></div>
+
+  <section class="s" data-ov="portada">
+    <div class="etiqueta"><span data-flavour="evento"></span><span data-flavour="fecha"></span></div>
+    <h1 style="position:absolute;left:110px;top:230px;font-size:156px;width:1700px">Más ingeniería<br>= menos <span class="azul">AI slop</span>.</h1>
+    <p class="texto" style="left:114px;top:590px">Estructura, checks y tests: lo que copia quien llega a tu repo.</p>
+    <svg class="cables"><path class="cable" style="--d:.9s" d="M280 830 H1650"/><path class="flujo a" style="--d:.9s" d="M280 830 H1650"/></svg>
+    <div class="nodo azul" style="left:140px;top:782px;width:250px;padding:18px"><b style="font-size:32px">Llegas</b></div>
+    <div class="nodo" style="left:470px;top:782px;width:250px;padding:18px"><b style="font-size:32px">Arrancas</b></div>
+    <div class="nodo" style="left:800px;top:782px;width:250px;padding:18px"><b style="font-size:32px">Entiendes</b></div>
+    <div class="nodo" style="left:1130px;top:782px;width:250px;padding:18px"><b style="font-size:32px">Cambias</b></div>
+    <div class="nodo" style="left:1460px;top:782px;width:300px;padding:18px"><b style="font-size:32px">Entregas</b></div>
+    <div class="cur persona" data-en="0"><div><svg viewBox="0 0 24 24"><path fill="currentColor" d="M3 2l7 19 2.6-7.4L20 11z"/></svg><b>persona</b></div></div>
+    <div class="cur agente" data-en="0"><div><svg viewBox="0 0 24 24"><path fill="currentColor" d="M3 2l7 19 2.6-7.4L20 11z"/></svg><b>agente</b></div></div>
+  </section>
+
+
+
+
+
+
+
+  <section class="s" data-ov="carpetas">
+    <div class="etiqueta" style="color:var(--violeta)">El primer encargo</div>
+    <h2>«Cambia cómo se <span class="azul">completa una tarea</span>.»</h2>
+    <div class="estante" data-en="1">
+      <div class="nodo izq func c0" data-en="1" style="left:110px;top:280px"><b>CompleteTodo.cs</b></div>
+      <div class="nodo izq func" data-en="1" style="left:550px;top:280px"><b>CreateTodo.cs</b></div>
+      <div class="nodo izq func" data-en="1" style="left:990px;top:280px"><b>DeleteTodo.cs</b></div>
+      <div class="nodo izq func" data-en="1" style="left:1430px;top:280px"><b>UpdateTodo.cs</b></div>
+      <div class="nodo izq func" data-en="1" style="left:110px;top:600px"><b>GetTodo.cs</b></div>
+      <div class="nodo izq func" data-en="1" style="left:550px;top:600px"><b>GetTodos.cs</b></div>
+      <div class="nodo izq func" data-en="1" style="left:990px;top:600px"><b>TodoCompletedEvent.cs</b></div>
+      <div class="nodo izq func" data-en="1" style="left:1430px;top:600px"><b>TodoCreatedEvent.cs</b></div>
+      <div class="pieza completar" style="--k:0;--xa:128px;--ya:346px;--xb:128px;--yb:346px"><strong>CompleteTodo</strong>endpoint</div>
+      <div class="pieza completar" style="--k:1;--xa:568px;--ya:346px;--xb:128px;--yb:400px"><strong>CompleteTodo</strong>command</div>
+      <div class="pieza completar" style="--k:2;--xa:1008px;--ya:346px;--xb:128px;--yb:454px"><strong>CompleteTodo</strong>handler</div>
+      <div class="pieza cmd" style="--k:3;--xa:128px;--ya:400px;--xb:568px;--yb:346px"><strong>CreateTodo</strong>endpoint</div>
+      <div class="pieza cmd" style="--k:4;--xa:568px;--ya:400px;--xb:568px;--yb:400px"><strong>CreateTodo</strong>command</div>
+      <div class="pieza cmd" style="--k:5;--xa:1008px;--ya:400px;--xb:568px;--yb:454px"><strong>CreateTodo</strong>handler</div>
+      <div class="pieza cmd" style="--k:6;--xa:1448px;--ya:346px;--xb:568px;--yb:508px"><strong>CreateTodo</strong>validator</div>
+      <div class="pieza cmd" style="--k:7;--xa:128px;--ya:454px;--xb:1008px;--yb:346px"><strong>DeleteTodo</strong>endpoint</div>
+      <div class="pieza cmd" style="--k:8;--xa:568px;--ya:454px;--xb:1008px;--yb:400px"><strong>DeleteTodo</strong>command</div>
+      <div class="pieza cmd" style="--k:9;--xa:1008px;--ya:454px;--xb:1008px;--yb:454px"><strong>DeleteTodo</strong>handler</div>
+      <div class="pieza cmd" style="--k:10;--xa:1448px;--ya:400px;--xb:1008px;--yb:508px"><strong>DeleteTodo</strong>validator</div>
+      <div class="pieza cmd" style="--k:11;--xa:128px;--ya:508px;--xb:1448px;--yb:346px"><strong>UpdateTodo</strong>endpoint</div>
+      <div class="pieza cmd" style="--k:12;--xa:568px;--ya:508px;--xb:1448px;--yb:400px"><strong>UpdateTodo</strong>command</div>
+      <div class="pieza cmd" style="--k:13;--xa:1008px;--ya:508px;--xb:1448px;--yb:454px"><strong>UpdateTodo</strong>handler</div>
+      <div class="pieza cmd" style="--k:14;--xa:1448px;--ya:454px;--xb:1448px;--yb:508px"><strong>UpdateTodo</strong>validator</div>
+      <div class="pieza qry" style="--k:15;--xa:128px;--ya:562px;--xb:128px;--yb:666px"><strong>GetTodo</strong>endpoint</div>
+      <div class="pieza qry" style="--k:16;--xa:568px;--ya:562px;--xb:128px;--yb:720px"><strong>GetTodo</strong>query</div>
+      <div class="pieza qry" style="--k:17;--xa:1008px;--ya:562px;--xb:128px;--yb:774px"><strong>GetTodo</strong>handler</div>
+      <div class="pieza qry" style="--k:18;--xa:1448px;--ya:508px;--xb:128px;--yb:828px"><strong>GetTodo</strong>validator</div>
+      <div class="pieza qry" style="--k:19;--xa:128px;--ya:616px;--xb:568px;--yb:666px"><strong>GetTodos</strong>endpoint</div>
+      <div class="pieza qry" style="--k:20;--xa:568px;--ya:616px;--xb:568px;--yb:720px"><strong>GetTodos</strong>query</div>
+      <div class="pieza qry" style="--k:21;--xa:1008px;--ya:616px;--xb:568px;--yb:774px"><strong>GetTodos</strong>handler</div>
+      <div class="pieza evt" style="--k:22;--xa:1008px;--ya:670px;--xb:1008px;--yb:666px"><strong>TodoCompletedEvent</strong>handler</div>
+      <div class="pieza evt" style="--k:23;--xa:1008px;--ya:724px;--xb:1448px;--yb:666px"><strong>TodoCreatedEvent</strong>handler</div>
+    </div>
+    <div class="arbol hex" data-en="0">
+      <div class="col" style="left:110px">
+        <div class="d p" style="--n:0" data-dx="EventReminder.Application" data-c="138">EventReminder.Application/ <span>138</span></div>
+        <div class="d" style="--n:1" data-dx="EventReminder.Application/Abstractions" data-c="17">Abstractions/ <span>17</span></div>
+        <div class="d" style="--n:1" data-dx="EventReminder.Application/Attendees" data-c="5">Attendees/ <span>5</span></div>
+        <div class="d" style="--n:1" data-dx="EventReminder.Application/Authentication" data-c="3">Authentication/ <span>3</span></div>
+        <div class="d" style="--n:1" data-dx="EventReminder.Application/Core" data-c="5">Core/ <span>5</span></div>
+        <div class="d" style="--n:1" data-dx="EventReminder.Application/FriendshipRequests" data-c="17">FriendshipRequests/ <span>17</span></div>
+        <div class="d" style="--n:1" data-dx="EventReminder.Application/Friendships" data-c="8">Friendships/ <span>8</span></div>
+        <div class="d" style="--n:1" data-dx="EventReminder.Application/GroupEvents" data-c="30">GroupEvents/ <span>30</span></div>
+        <div class="d" style="--n:1" data-dx="EventReminder.Application/Invitations" data-c="19">Invitations/ <span>19</span></div>
+        <div class="d" style="--n:1" data-dx="EventReminder.Application/PersonalEvents" data-c="15">PersonalEvents/ <span>15</span></div>
+        <div class="d" style="--n:2" data-dx="EventReminder.Application/PersonalEvents/CancelPersonalEvent" data-c="3">CancelPersonalEvent/ <span>3</span></div>
+        <div class="f on" style="--n:3" data-x="EventReminder.Application/PersonalEvents/CancelPersonalEvent/CancelPersonalEventCommand.cs">CancelPersonalEventCommand.cs</div>
+        <div class="f on" style="--n:3" data-x="EventReminder.Application/PersonalEvents/CancelPersonalEvent/CancelPersonalEventCommandHandler.cs">CancelPersonalEventCommandHandler.cs</div>
+        <div class="f on" style="--n:3" data-x="EventReminder.Application/PersonalEvents/CancelPersonalEvent/CancelPersonalEventCommandValidator.cs">CancelPersonalEventCommandValidator.cs</div>
+        <div class="d" style="--n:2" data-dx="EventReminder.Application/PersonalEvents/CreatePersonalEvent" data-c="3">CreatePersonalEvent/ <span>3</span></div>
+        <div class="d" style="--n:2" data-dx="EventReminder.Application/PersonalEvents/GetPersonalEventById" data-c="2">GetPersonalEventById/ <span>2</span></div>
+        <div class="d" style="--n:2" data-dx="EventReminder.Application/PersonalEvents/GetPersonalEvents" data-c="2">GetPersonalEvents/ <span>2</span></div>
+        <div class="d" style="--n:2" data-dx="EventReminder.Application/PersonalEvents/PersonalEventCancelled" data-c="1">PersonalEventCancelled/ <span>1</span></div>
+        <div class="d" style="--n:2" data-dx="EventReminder.Application/PersonalEvents/PersonalEventDateAndTimeChanged" data-c="1">PersonalEventDateAndTimeChanged/ <span>1</span></div>
+        <div class="d" style="--n:2" data-dx="EventReminder.Application/PersonalEvents/UpdatePersonalEvent" data-c="3">UpdatePersonalEvent/ <span>3</span></div>
+        <div class="d" style="--n:1" data-dx="EventReminder.Application/Users" data-c="18">Users/ <span>18</span></div>
+      </div>
+      <div class="col" style="left:612px">
+        <div class="d p" style="--n:0" data-dx="EventReminder.BackgroundTasks" data-c="26">EventReminder.BackgroundTasks/ <span>26</span></div>
+        <div class="d" style="--n:1" data-dx="EventReminder.BackgroundTasks/Abstractions" data-c="1">Abstractions/ <span>1</span></div>
+        <div class="d" style="--n:1" data-dx="EventReminder.BackgroundTasks/IntegrationEvents" data-c="11">IntegrationEvents/ <span>11</span></div>
+        <div class="d" style="--n:1" data-dx="EventReminder.BackgroundTasks/Services" data-c="8">Services/ <span>8</span></div>
+        <div class="d" style="--n:1" data-dx="EventReminder.BackgroundTasks/Settings" data-c="1">Settings/ <span>1</span></div>
+        <div class="d" style="--n:1" data-dx="EventReminder.BackgroundTasks/Tasks" data-c="4">Tasks/ <span>4</span></div>
+        <div class="d p" style="--n:0" data-dx="EventReminder.Contracts" data-c="38">EventReminder.Contracts/ <span>38</span></div>
+        <div class="d" style="--n:1" data-dx="EventReminder.Contracts/Attendees" data-c="1">Attendees/ <span>1</span></div>
+        <div class="d" style="--n:1" data-dx="EventReminder.Contracts/Authentication" data-c="3">Authentication/ <span>3</span></div>
+        <div class="d" style="--n:1" data-dx="EventReminder.Contracts/Common" data-c="1">Common/ <span>1</span></div>
+        <div class="d" style="--n:1" data-dx="EventReminder.Contracts/Emails" data-c="13">Emails/ <span>13</span></div>
+        <div class="d" style="--n:1" data-dx="EventReminder.Contracts/FriendshipRequests" data-c="3">FriendshipRequests/ <span>3</span></div>
+        <div class="d" style="--n:1" data-dx="EventReminder.Contracts/Friendships" data-c="1">Friendships/ <span>1</span></div>
+        <div class="d" style="--n:1" data-dx="EventReminder.Contracts/GroupEvents" data-c="5">GroupEvents/ <span>5</span></div>
+        <div class="d" style="--n:1" data-dx="EventReminder.Contracts/Invitations" data-c="3">Invitations/ <span>3</span></div>
+        <div class="d" style="--n:1" data-dx="EventReminder.Contracts/PersonalEvents" data-c="4">PersonalEvents/ <span>4</span></div>
+        <div class="d" style="--n:1" data-dx="EventReminder.Contracts/Users" data-c="4">Users/ <span>4</span></div>
+        <div class="d p" style="--n:0" data-dx="EventReminder.Services.Notifications" data-c="2">EventReminder.Services.Notifications/ <span>2</span></div>
+      </div>
+      <div class="col" style="left:1078px">
+        <div class="d p" style="--n:0" data-dx="EventReminder.Domain" data-c="60">EventReminder.Domain/ <span>60</span></div>
+        <div class="d" style="--n:1" data-dx="EventReminder.Domain/Core" data-c="16">Core/ <span>16</span></div>
+        <div class="d" style="--n:1" data-dx="EventReminder.Domain/Events" data-c="17">Events/ <span>17</span></div>
+        <div class="d" style="--n:1" data-dx="EventReminder.Domain/Friendships" data-c="9">Friendships/ <span>9</span></div>
+        <div class="d" style="--n:1" data-dx="EventReminder.Domain/Invitations" data-c="5">Invitations/ <span>5</span></div>
+        <div class="d" style="--n:1" data-dx="EventReminder.Domain/Notifications" data-c="3">Notifications/ <span>3</span></div>
+        <div class="d" style="--n:1" data-dx="EventReminder.Domain/Users" data-c="10">Users/ <span>10</span></div>
+        <div class="d p" style="--n:0" data-dx="EventReminder.Infrastructure" data-c="11">EventReminder.Infrastructure/ <span>11</span></div>
+        <div class="d" style="--n:1" data-dx="EventReminder.Infrastructure/Authentication" data-c="3">Authentication/ <span>3</span></div>
+        <div class="d" style="--n:1" data-dx="EventReminder.Infrastructure/Common" data-c="1">Common/ <span>1</span></div>
+        <div class="d" style="--n:1" data-dx="EventReminder.Infrastructure/Cryptography" data-c="1">Cryptography/ <span>1</span></div>
+        <div class="d" style="--n:1" data-dx="EventReminder.Infrastructure/Emails" data-c="2">Emails/ <span>2</span></div>
+        <div class="d" style="--n:1" data-dx="EventReminder.Infrastructure/Messaging" data-c="2">Messaging/ <span>2</span></div>
+        <div class="d" style="--n:1" data-dx="EventReminder.Infrastructure/Notifications" data-c="1">Notifications/ <span>1</span></div>
+        <div class="d p" style="--n:0" data-dx="EventReminder.Persistence" data-c="33">EventReminder.Persistence/ <span>33</span></div>
+        <div class="d" style="--n:1" data-dx="EventReminder.Persistence/Configurations" data-c="8">Configurations/ <span>8</span></div>
+        <div class="d" style="--n:1" data-dx="EventReminder.Persistence/Extensions" data-c="1">Extensions/ <span>1</span></div>
+        <div class="d" style="--n:1" data-dx="EventReminder.Persistence/Infrastructure" data-c="1">Infrastructure/ <span>1</span></div>
+        <div class="d" style="--n:1" data-dx="EventReminder.Persistence/Migrations" data-c="3">Migrations/ <span>3</span></div>
+        <div class="d" style="--n:1" data-dx="EventReminder.Persistence/Repositories" data-c="9">Repositories/ <span>9</span></div>
+        <div class="d" style="--n:1" data-dx="EventReminder.Persistence/Specifications" data-c="9">Specifications/ <span>9</span></div>
+      </div>
+      <div class="col" style="left:1466px">
+        <div class="d p" style="--n:0" data-dx="EventReminder.Services.Api" data-c="14">EventReminder.Services.Api/ <span>14</span></div>
+        <div class="d" style="--n:1" data-dx="EventReminder.Services.Api/Contracts" data-c="2">Contracts/ <span>2</span></div>
+        <div class="f" style="--n:2" data-x="EventReminder.Services.Api/Contracts/ApiErrorResponse.cs">ApiErrorResponse.cs</div>
+        <div class="f on" style="--n:2" data-x="EventReminder.Services.Api/Contracts/ApiRoutes.cs">ApiRoutes.cs</div>
+        <div class="d" style="--n:1" data-dx="EventReminder.Services.Api/Controllers" data-c="8">Controllers/ <span>8</span></div>
+        <div class="f" style="--n:2" data-x="EventReminder.Services.Api/Controllers/AttendeesController.cs">AttendeesController.cs</div>
+        <div class="f" style="--n:2" data-x="EventReminder.Services.Api/Controllers/AuthenticationController.cs">AuthenticationController.cs</div>
+        <div class="f" style="--n:2" data-x="EventReminder.Services.Api/Controllers/FriendshipRequestsController.cs">FriendshipRequestsController.cs</div>
+        <div class="f" style="--n:2" data-x="EventReminder.Services.Api/Controllers/FriendshipsController.cs">FriendshipsController.cs</div>
+        <div class="f" style="--n:2" data-x="EventReminder.Services.Api/Controllers/GroupEventsController.cs">GroupEventsController.cs</div>
+        <div class="f" style="--n:2" data-x="EventReminder.Services.Api/Controllers/InvitationsController.cs">InvitationsController.cs</div>
+        <div class="f on" style="--n:2" data-x="EventReminder.Services.Api/Controllers/PersonalEventsController.cs">PersonalEventsController.cs</div>
+        <div class="f" style="--n:2" data-x="EventReminder.Services.Api/Controllers/UsersController.cs">UsersController.cs</div>
+        <div class="d" style="--n:1" data-dx="EventReminder.Services.Api/Infrastructure" data-c="1">Infrastructure/ <span>1</span></div>
+        <div class="d" style="--n:1" data-dx="EventReminder.Services.Api/Middleware" data-c="1">Middleware/ <span>1</span></div>
+      </div>
+    </div>
+    <div class="arbol" data-en="2">
+      <div class="raiz">Todos/</div>
+      <div class="col" style="left:110px">
+        <div class="d" style="--n:0">Application/Features/Todo/</div>
+        <div class="f" style="--n:1" data-f="Application/Features/Todo/TodoErrors.cs">TodoErrors.cs</div>
+        <div class="d" style="--n:1">Commands/</div>
+        <div class="f on" style="--n:2" data-f="Application/Features/Todo/Commands/CompleteTodo.cs">CompleteTodo.cs</div>
+        <div class="f" style="--n:2" data-f="Application/Features/Todo/Commands/CreateTodo.cs">CreateTodo.cs</div>
+        <div class="f" style="--n:2" data-f="Application/Features/Todo/Commands/DeleteTodo.cs">DeleteTodo.cs</div>
+        <div class="f" style="--n:2" data-f="Application/Features/Todo/Commands/UpdateTodo.cs">UpdateTodo.cs</div>
+        <div class="d" style="--n:1">Queries/</div>
+        <div class="f" style="--n:2" data-f="Application/Features/Todo/Queries/GetTodo.cs">GetTodo.cs</div>
+        <div class="f" style="--n:2" data-f="Application/Features/Todo/Queries/GetTodos.cs">GetTodos.cs</div>
+        <div class="d" style="--n:1">Events/</div>
+        <div class="f" style="--n:2" data-f="Application/Features/Todo/Events/TodoCompletedEvent.cs">TodoCompletedEvent.cs</div>
+        <div class="f" style="--n:2" data-f="Application/Features/Todo/Events/TodoCreatedEvent.cs">TodoCreatedEvent.cs</div>
+      </div>
+      <div class="col" style="left:760px">
+        <div class="f" style="--n:0" data-f="TodosModule.cs">TodosModule.cs</div>
+        <div class="f" style="--n:0" data-f="GlobalUsings.cs">GlobalUsings.cs</div>
+        <div class="d" style="--n:0">Domain/</div>
+        <div class="f" style="--n:1" data-f="Domain/Todo.cs">Todo.cs</div>
+        <div class="d" style="--n:0">Diagnostics/</div>
+        <div class="f" style="--n:1" data-f="Diagnostics/Diagnostics.cs">Diagnostics.cs</div>
+        <div class="f" style="--n:1" data-f="Diagnostics/Instrumentation.cs">Instrumentation.cs</div>
+        <div class="d" style="--n:0">Infrastructure/Persistence/</div>
+        <div class="f" style="--n:1" data-f="Infrastructure/Persistence/ReadOnlyTodoDbContext.cs">ReadOnlyTodoDbContext.cs</div>
+        <div class="f" style="--n:1" data-f="Infrastructure/Persistence/TodoDbContext.cs">TodoDbContext.cs</div>
+        <div class="f" style="--n:1" data-f="Infrastructure/Persistence/TodoDbContextDesignTimeFactory.cs">TodoDbContextDesignTimeFactory.cs</div>
+        <div class="d" style="--n:1">Configuration/</div>
+        <div class="f" style="--n:2" data-f="Infrastructure/Persistence/Configuration/TodoEntityTypeConfiguration.cs">TodoEntityTypeConfiguration.cs</div>
+        <div class="d" style="--n:1">Migrations/</div>
+        <div class="f" style="--n:2" data-f="Infrastructure/Persistence/Migrations/20250504205624_Initial.cs">20250504205624_Initial.cs</div>
+        <div class="f" style="--n:2" data-f="Infrastructure/Persistence/Migrations/20250504205624_Initial.Designer.cs">20250504205624_Initial.Designer.cs</div>
+        <div class="f" style="--n:2" data-f="Infrastructure/Persistence/Migrations/TodoDbContextModelSnapshot.cs">TodoDbContextModelSnapshot.cs</div>
+      </div>
+    </div>
+    <p class="texto" data-en="0" style="left:114px;top:930px">Clean architecture, en un repo de verdad: <b>cinco ficheros, en dos proyectos</b>.</p>
+    <p class="fuente" data-en="0">m-jovanovic/event-reminder · 322 ficheros .cs · «cancelar un evento»</p>
+    <p class="texto" data-en="1" style="left:114px;top:930px">Por función: <b>un fichero cada una</b>.</p>
+    <p class="texto" data-en="2" style="left:114px;top:930px">De todo esto, <b>un fichero</b>.</p>
+    <i data-at="1"></i><i data-at="2"></i>
+    <div class="cur persona" data-en="2"><div><svg viewBox="0 0 24 24"><path fill="currentColor" d="M3 2l7 19 2.6-7.4L20 11z"/></svg><b>persona</b></div></div>
+    <div class="cur agente" data-en="2"><div><svg viewBox="0 0 24 24"><path fill="currentColor" d="M3 2l7 19 2.6-7.4L20 11z"/></svg><b>agente</b></div></div>
+    <div data-foco-pasos class="marco envivo app" data-at="3" data-src="repo.html?f=src/modules/Todos/Todos/Application/Features/Todo/Commands/CompleteTodo.cs&amp;l=8-23">
+      <div class="planb"><div class="sellos"><span>CompleteTodo.cs</span><span>el endpoint, el command y el handler</span></div></div>
+      <div class="ordenes"><button data-foco="8-23">el endpoint</button><button data-foco="25-29">el command</button><button data-foco="31-51">el handler</button><button data-foco="43">la regla</button><button class="gris" data-foco="">todo</button></div>
+    </div>
+  </section>
+
+
+
+
+  <section class="s" data-ov="tests">
+    <div class="etiqueta" style="color:var(--oro)">El cambio</div>
+    <h2>¿Lo he <span class="rojo">roto</span>?</h2>
+    <div class="letrero cede" data-at="1" style="top:286px">Lo de siempre</div>
+    <div class="fila cede" data-at="1" style="left:110px;top:326px"><span class="pildora gris">TodoUnitTests</span><span class="pildora gris">FunctionalTests</span><span class="pildora gris">E2ETests</span><span class="pildora gris">cobertura 100 %</span></div>
+    <div class="letrero verde" data-at="2" style="top:452px">La mejora: mutation testing</div>
+    <div class="nodo rojo vez" data-at="2" data-puntos="13" data-rojos="!7" style="top:520px;height:150px"><b>13 cambios en el código</b><span class="veces"></span><span class="cifra rojo">12 <small>vivos</small></span></div>
+    <div class="orden" data-at="2"><span class="p">❯</span><span class="tec">mutacion</span><span class="res"><span class="rojo">✕ 12 de 13 sobreviven</span> <span class="gris">· con 100 % de cobertura</span></span></div>
+    <div class="marco envivo" data-at="3" data-src="{terminal}/?en=descuento&amp;letra=22">
+      <div class="planb">
+<pre>All files | % Mutation score 7.69 | killed 1 | <span class="r">survived 12</span>
+
+<span class="r">✗ el descuento nunca supera el tope</span>
+Counterexample: {"importe":10,"porcentaje":0,"vip":true,"tope":0}
+<span class="a">expected 1 to be less than or equal to 0</span></pre>
+      </div>
+      <div class="ordenes"><button data-orden="pnpm coverage">pnpm coverage</button><button data-orden="clear &amp;&amp; pnpm mutation">pnpm mutation</button><button data-orden="clear &amp;&amp; pnpm property">pnpm property</button><span class="senal" data-senal="mutacion"></span><span class="estado"></span><button class="gris" data-max>⤢</button></div>
+    </div>
+  </section>
+
+
+
+
+
+
+
+
+
+
+  <section class="s" data-ov="salud">
+    <div class="etiqueta">De un vistazo</div>
+    <h2>¿Cómo está el <span class="azul">repo</span>?</h2>
+    <div class="letrero" data-at="1" style="top:286px">Lo de siempre</div>
+    <div class="fila" data-at="1" style="left:110px;top:326px"><span class="pildora gris">quality gate</span><span class="pildora gris">badges en el README</span><span class="pildora gris">métricas DORA</span></div>
+    <div class="letrero verde" data-at="1" style="top:452px">La mejora: un dashboard determinista</div>
+    <div class="nodo azul" data-at="1" style="left:110px;top:500px;width:520px;padding:20px;transition-delay:.2s"><b style="font-size:30px">Cada casilla, una orden</b></div>
+    <div class="nodo azul" data-at="1" style="left:700px;top:500px;width:520px;padding:20px;transition-delay:.35s"><b style="font-size:30px">Mismo commit, mismo resultado</b></div>
+    <div class="nodo azul" data-at="1" style="left:1290px;top:500px;width:520px;padding:20px;transition-delay:.5s"><b style="font-size:30px">Lo que falta, dice que falta</b></div>
+    <div class="marco envivo izq" data-at="2" data-src="{terminal}/?en=charla&amp;letra=17">
+      <div class="planb"><div class="sellos"><span>El dashboard de esta charla</span><span>pnpm health</span></div></div>
+      <div class="ordenes"><button data-orden="clear &amp;&amp; pnpm health">pnpm health</button><span class="estado"></span></div>
+    </div>
+    <div class="marco envivo der app" data-at="2" data-src="salud.html?compacto">
+      <div class="planb"><div class="sellos"><span>Project health</span><span>pnpm health</span></div></div>
+    </div>
+  </section>
+
+
+
+  <section class="s" data-ov="gracias">
+    <h1 style="position:absolute;left:110px;top:300px;font-size:220px">Gracias<span class="azul">.</span></h1>
+    <p class="texto" style="left:118px;top:580px;font-size:56px;color:var(--tinta)">¿Preguntas?</p>
+    <p class="mono" data-flavour="firma" style="position:absolute;left:118px;top:700px;font-size:30px;color:var(--gris)">Andoni Santamaria · github.com/andonisan</p>
+  </section>
+
+    <div id="demo" data-sin-clic>
+    <div class="etiqueta">En vivo · ejemplo/bootstrap</div>
+    <div class="marco envivo izq" data-src="{terminal}/?en=ejemplo&amp;letra=20">
+      <div class="planb"><div class="sellos"><span>Completar una tarea desde la terminal</span><span>y verla cambiar en el front</span></div></div>
+      <div class="ordenes"><button data-orden="clear &amp;&amp; ./scripts/tareas.sh">las tareas</button><button data-orden="./scripts/completa.sh Ines">Ines</button><button data-orden="./scripts/completa.sh Luisa">Luisa</button><button data-orden="./scripts/completa.sh Martina">Martina</button><button data-orden="clear &amp;&amp; node scripts/traza.mjs">la traza</button><button class="gris" data-orden="clear &amp;&amp; ./scripts/reinicia.sh">de nuevo</button><span class="estado"></span></div>
+    </div>
+    <div class="marco envivo der app" data-src="{app}/">
+      <div class="planb captura"><img src="grabaciones/ejemplo/front.png" alt="El front del ejemplo, en el último ensayo" onerror="this.remove()"><div class="sellos"><span>El front del ejemplo</span><span>localhost:5107</span></div></div>
+      <div class="ordenes"><span class="mono">front · localhost:5107</span><span class="estado"></span></div>
+    </div>
+  </div>
+
+  <div id="hud"><button data-cambia-paleta title="Cambia la paleta (P)">paleta A</button><button data-demo title="La demo, en vivo (D)">demo</button><span>slide <b data-hud="slide"></b></span><b data-hud="tiempo"></b></div>
+</div>
+<aside id="notas"></aside>
+
+<script>
+/*GUION:inicio — una parte del guion: la de las slides publicadas (scripts/publica.mjs).*/
+const CHAPTERS = [{"long":"Apertura","min":4,"short":"Apertura"},{"long":"El primer día","min":8,"short":"El primer día"},{"long":"El primer encargo","min":9,"short":"El primer encargo"},{"long":"El cambio","min":8,"short":"El cambio"},{"long":"La entrega","min":11,"short":"La entrega"},{"long":"De un vistazo","min":3,"short":"De un vistazo"},{"long":"Cierre","min":3,"short":"Cierre"}];
+const STEPS = [{"ov":"portada","at":0,"t":"Portada","n":"<p>Portada. Esperar a que la sala se siente.</p>","ch":0},{"ov":"carpetas","at":0,"t":"«Cambia cómo se completa una tarea»","n":"<p>Ahora hay que encontrar dónde tocar. Lo primero que lee quien llega es el árbol de carpetas. Este no es el mío: es event-reminder, un repo público de Milan Jovanović, clean architecture de libro y bien hecha. Ocho proyectos y trescientos veintidós ficheros. Busco el caso que más se parece al nuestro, cancelar un evento: la ruta y el controller en un proyecto, y el command, el handler y el validator en otro. Cinco ficheros en dos proyectos, y eso sin contar la entidad ni el repositorio, que están en otros dos. Cada capa está ordenada; lo que está repartido es la función. <b>[clic]</b></p>","ch":2},{"ov":"carpetas","at":1,"t":"«Cambia cómo se completa una tarea» · Por función","n":"<p>Y así está el repo de ejemplo: las mismas piezas, el endpoint, el command y el handler, ordenadas por función. Lo vais a oír como vertical slices. Cada función lleva todo lo suyo, y aquí cada una es un fichero. Los commands, por un lado, y las queries, por otro: se sabe de un vistazo qué cambia datos y qué solo los lee. <b>[clic]</b></p>","ch":2},{"ov":"carpetas","at":2,"t":"«Cambia cómo se completa una tarea» · Un fichero","n":"<p>Y este es el árbol de verdad, a su tamaño: el módulo Todos entero, veintiún ficheros <code>.cs</code>. De todo esto, uno: <code>CompleteTodo.cs</code>, con su endpoint, su command y su handler juntos. Para cambiar cómo se completa una tarea se abre un fichero, y lo que no está ahí no hay que leerlo. <b>[clic]</b></p>","ch":2},{"ov":"carpetas","at":3,"t":"«Cambia cómo se completa una tarea» · En vivo","n":"<p>Este es. Cincuenta líneas: arriba el endpoint, luego el command y abajo el handler. No hay más sitios donde mirar.</p><p>El árbol de event-reminder es el del commit <code>5099067</code>; la lista de rutas está en <code>deck/arboles/event-reminder.txt</code>, y <code>pnpm check</code> falla si la slide deja de coincidir con ella. Los cinco ficheros salen de leer el código: <code>ApiRoutes.cs</code>, <code>PersonalEventsController.cs</code> y los tres de <code>CancelPersonalEvent/</code>. La comparación es de cuántos sitios se abren, no de tamaño: aquello es una aplicación entera y lo nuestro, un módulo.</p><p>Demo: <code>repo.html</code>, abierto en <code>CompleteTodo.cs</code> con el endpoint resaltado. La flecha recorre los botones de foco, uno por tramo, antes de pasar de slide; volver, el anterior. Vale para una persona, que se orienta antes, y para un agente, que lee menos para hacer lo mismo. Esto es una postura, no un dato: no lo he medido. En un repo que ya existe no se reescribe: la siguiente función nace en su carpeta y las viejas se mudan cuando toca tocarlas.</p>","ch":2},{"ov":"tests","at":0,"t":"¿Lo he roto?","n":"<p>Ya sé dónde. Escribo los tests. Lo normal es abrir los de al lado y hacer lo mismo. <b>[clic]</b></p>","ch":3},{"ov":"tests","at":1,"t":"¿Lo he roto? · Lo de siempre","n":"<p>Tres proyectos de tests, como en ese repo: unitarios, funcionales con la base de datos de verdad y de extremo a extremo. Y un mínimo de cobertura. Aquí, la función del descuento de antes: tres tests en verde y cobertura del 100 %. ¿La mergeáis? <b>[clic]</b></p>","ch":3},{"ov":"tests","at":2,"t":"¿Lo he roto? · Mutation testing","n":"<p>La mejora: mutation testing. La herramienta cambia el código, un <code>&gt;</code> por un <code>&gt;=</code>, o vacía un <code>if</code>, y mira si algún test se entera. En esta función hizo 13 cambios y 12 sobrevivieron, con el 100 % de cobertura. Ejecutar una línea no es comprobarla. La idea es de 1978. <b>[clic]</b></p>","ch":3},{"ov":"tests","at":3,"t":"¿Lo he roto? · En vivo","n":"<p>La función, sus tests y la cobertura. La mutación: 12 de 13 vivos. Y una propiedad, que en vez de un ejemplo es una regla: el descuento nunca supera el tope. Falla, y me da el caso más pequeño que la rompe: un pedido de 10 céntimos, VIP, con tope cero, se lleva un céntimo. El extra VIP se suma después de aplicar el tope. Era el tercer ejemplo de la issue.</p><p>Demo: tres botones, en la terminal del descuento. La tecla M agranda la terminal a toda la slide. Plan B: la salida guardada.</p>","ch":3},{"ov":"salud","at":0,"t":"¿Cómo está el repo?","n":"<p>Hemos hecho el viaje entero. Queda una pregunta: ¿cómo está el repo hoy, sin preguntarle a nadie y sin que sea una opinión? <b>[clic]</b></p>","ch":5},{"ov":"salud","at":1,"t":"¿Cómo está el repo? · Un dashboard determinista","n":"<p>Lo de siempre es un quality gate, unos badges en el README y las métricas de delivery. La mejora es un dashboard que sale del propio repo. Cada casilla es una orden que se ejecuta. Es determinista: el mismo commit da siempre el mismo resultado, y no lo decide una persona ni un modelo. Y lo que no se ha podido medir dice que falta: no enseña un cero. <b>[clic]</b></p>","ch":5},{"ov":"salud","at":2,"t":"¿Cómo está el repo? · En vivo","n":"<p>Este es el de esta charla. <code>pnpm health</code> mide, y las casillas se van llenando. Son datos de verdad de este repo, no un ejemplo: doce mutantes vivos, una propiedad que falla. No está perfecto. Está medido, y no puede empeorar.</p><p>Demo: un botón, en el clon de <code>.demos/charla</code>, y al lado el tablero. Plan B: el tablero enseña lo último que se midió.</p>","ch":5},{"ov":"gracias","at":0,"t":"Gracias","n":"<p>Gracias. Preguntas.</p>","ch":6}];
+/*GUION:fin*/
+</script>
+<script>
+// Preparación del diseño, como en «Circuito»: la cascada, los cables y lo que se teclea.
+for (const s of document.querySelectorAll('.s')) [...s.children].forEach((c, i) => c.style.setProperty('--i', i));
+for (const p of document.querySelectorAll('.cable')) p.setAttribute('pathLength', '1');
+for (const l of document.querySelectorAll('.orden')) l.style.setProperty('--n', l.querySelector('.tec').textContent.length);
+// Los veinte puntos de cada fila del experimento. Las dos que copiaron no van juntas ni al principio.
+// data-rojos dice cuáles van en rojo: «*» todos, «6,15» esos, «!7» todos menos ese.
+for (const fila of document.querySelectorAll('.vez')) {
+  const n = +fila.dataset.puntos, r = fila.dataset.rojos, lista = r.replace('!', '').split(',').filter(Boolean).map(Number);
+  const rojo = (i) => r === '*' || (r.startsWith('!') ? !lista.includes(i) : lista.includes(i));
+  fila.querySelector('.veces').innerHTML = Array.from({ length: n }, (_, i) => `<i class="d${rojo(i) ? ' r' : ''}" style="--i:${i}"></i>`).join('');
+}
+// La gráfica de CRAP, como en «Circuito»: las curvas de verdad para complejidad 15, 20 y 30, y el límite en 30.
+// (Si la slide no está, como en una página publicada con solo unas slides, no hay gráfica.)
+if (document.getElementById('grafica-crap')) {
+  const g = document.getElementById('grafica-crap');
+  const X0 = 150, Y0 = 900, W = 1000, H = 360, YMAX = 120;
+  const px = (cob) => X0 + cob * W, py = (v) => Y0 - Math.min(v, YMAX * 1.6) / YMAX * H;
+  const curva = (c) => { let d = ''; for (let i = 0; i <= 100; i++) { const cob = i / 100; d += (i ? 'L' : 'M') + px(cob).toFixed(1) + ' ' + py(c * c * (1 - cob) ** 3 + c).toFixed(1); } return d; };
+  const cruce = (c) => { for (let i = 0; i <= 1000; i++) { const cob = i / 1000; if (c * c * (1 - cob) ** 3 + c <= 30) return cob; } return null; };
+  const ns = 'http://www.w3.org/2000/svg';
+  const el = (tag, at, texto) => { const e = document.createElementNS(ns, tag); for (const k in at) e.setAttribute(k, at[k]); if (texto) e.textContent = texto; g.appendChild(e); return e; };
+  const recorte = el('clipPath', { id: 'recorte-crap' });
+  const rect = document.createElementNS(ns, 'rect'); for (const [k, v] of Object.entries({ x: X0 - 10, y: Y0 - H - 4, width: W + 20, height: H + 8 })) rect.setAttribute(k, v);
+  recorte.appendChild(rect);
+  el('path', { class: 'cable', 'data-at': 2, d: `M${X0} ${Y0} H${X0 + W}` });
+  el('path', { class: 'cable', 'data-at': 2, d: `M${X0} ${Y0} V${Y0 - H}` });
+  el('path', { class: 'cable', 'data-at': 2, d: `M${X0} ${py(30)} H${X0 + W}`, style: 'stroke:var(--rojo)' });
+  el('text', { x: X0 + W + 16, y: py(30) + 8, fill: 'var(--rojo)', 'data-at': 2, style: 'font:700 26px var(--mono)' }, '30');
+  [[15, 'var(--azul)'], [20, 'var(--oro)'], [30, 'var(--rojo)']].forEach(([c, color], k) => {
+    el('path', { class: 'cable', 'data-at': 2, d: curva(c), 'clip-path': 'url(#recorte-crap)', style: `stroke:${color};stroke-width:5;--d:${.4 + k * .3}s` });
+    el('text', { x: X0 + 20 + k * 250, y: Y0 - H - 14, fill: color, 'data-at': 2, style: 'font:700 24px var(--mono)' }, 'complejidad ' + c);
+    const cob = cruce(c);
+    if (cob !== null && c < 30) {
+      el('circle', { cx: px(cob), cy: py(30), r: 11, fill: color, 'data-at': 2 });
+      el('text', { x: px(cob) - 34, y: py(30) - 24, fill: color, 'data-at': 2, style: 'font:700 30px var(--f)' }, Math.round(cob * 100) + ' %');
+    }
+  });
+  el('text', { x: X0 + W - 170, y: Y0 + 44, fill: 'var(--gris)', 'data-at': 2, style: 'font:400 24px var(--mono)' }, 'cobertura →');
+  for (const p of g.querySelectorAll('.cable')) p.setAttribute('pathLength', '1');
+}
+// Los rótulos suben palabra a palabra, como en «Circuito».
+for (const r of document.querySelectorAll('.rotulo')) {
+  let k = 0;
+  const envolver = (nodo) => { const w = document.createElement('span'); w.className = 'w'; const d = document.createElement('span'); d.style.setProperty('--i', k++); d.appendChild(nodo); w.appendChild(d); return w; };
+  for (const c of [...r.childNodes]) {
+    const frag = document.createDocumentFragment();
+    if (c.nodeType === 3) for (const t of c.textContent.split(/(\s+)/).filter(Boolean)) frag.appendChild(/^\s+$/.test(t) ? document.createTextNode(' ') : envolver(document.createTextNode(t)));
+    else c.textContent.split(/\s+/).filter(Boolean).forEach((t, j, todas) => { const e = c.cloneNode(false); e.textContent = t; frag.appendChild(envolver(e)); if (j < todas.length - 1) frag.appendChild(document.createTextNode(' ')); });
+    r.replaceChild(frag, c);
+  }
+}
+</script>
+<script src="paletas.js"></script>
+<script src="flavour.js"></script>
+<script src="reproductor.js"></script>
+<script src="motor.js"></script>
+<script>
+// La física entre slides, como en «Circuito»: qué slide sale y en qué dirección. Aquí la transición
+// es siempre «viaje» (la cámara avanza por la rejilla); ?t=haz,apagon prueba otras.
+(() => {
+  let antes = null, indice = actual, ultima = null, finCambio;
+  const temporizadores = new Map();
+  const TRANSICIONES = ['viaje'];
+  const pedidas = (new URLSearchParams(location.search).get('t') || '').split(',').filter(Boolean);
+  const lista = pedidas.length ? pedidas : TRANSICIONES;
+  const sortear = () => { const resto = lista.length > 1 ? lista.filter((t) => t !== ultima) : lista; return (ultima = resto[Math.floor(Math.random() * resto.length)]); };
+  addEventListener('paso', () => {
+    const ov = pasos[actual].ov;
+    if (antes && antes !== ov) {
+      document.body.dataset.dir = actual < indice ? 'atras' : 'adelante';
+      document.body.dataset.t = sortear();
+      document.body.classList.remove('cambio'); void document.body.offsetWidth;
+      document.body.classList.add('cambio');
+      clearTimeout(finCambio); finCambio = setTimeout(() => document.body.classList.remove('cambio'), 1100);
+      const vieja = slides.get(antes);
+      clearTimeout(temporizadores.get(vieja));
+      vieja.classList.add('sale');
+      temporizadores.set(vieja, setTimeout(() => vieja.classList.remove('sale'), 1050));
+    }
+    antes = ov; indice = actual;
+  });
+  dispatchEvent(new CustomEvent('paso'));
+})();
+</script>
+</body>
+</html>
