@@ -89,7 +89,7 @@ const STEPS = ['Run', 'Observe', 'Document', 'Design', 'Test', 'Deliver'];
 const parametros = new URLSearchParams(location.search);
 // Claro u oscuro: el del deck (?tema=, y su aviso si cambia), o el del sistema si va sola.
 const tema = (t) => { document.documentElement.dataset.tema = t; };
-tema(parametros.get('tema') ?? (matchMedia('(prefers-color-scheme: light)').matches ? 'claro' : 'oscuro'));
+tema(parametros.get('tema') ?? 'oscuro');
 addEventListener('message', (e) => { if (e.source === parent && e.data?.t === 'tema') tema(e.data.tema); });
 </script>
 <script src="paletas.js"></script>

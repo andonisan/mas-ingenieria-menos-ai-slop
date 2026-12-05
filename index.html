@@ -10,7 +10,7 @@
 {
   let t = new URLSearchParams(location.search).get('tema');
   try { t ??= localStorage.getItem('tema'); } catch { /* sin almacenamiento */ }
-  document.documentElement.dataset.tema = t === 'claro' || t === 'oscuro' ? t : matchMedia('(prefers-color-scheme: light)').matches ? 'claro' : 'oscuro';
+  document.documentElement.dataset.tema = t === 'claro' || t === 'oscuro' ? t : 'oscuro';
 }
 </script>
 <link rel="icon" href="data:,">

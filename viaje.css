@@ -23,8 +23,8 @@
   --f:Outfit,system-ui,sans-serif;--mono:Mono,ui-monospace,monospace;
   --suave:cubic-bezier(.16,1,.3,1);--muelle:cubic-bezier(.34,1.56,.64,1);--corte:cubic-bezier(.7,0,.84,0);
 }
-/* Tema claro: data-tema="claro" en <html>, que pone el script de arriba (?tema=, la tecla T o el del
-   sistema). Los acentos se oscurecen para que se lean sobre blanco; la caja negra sigue negra. */
+/* Tema claro: data-tema="claro" en <html>, que pone el script de arriba (?tema= o la tecla T; si no, oscuro,
+   aunque el sistema esté en claro). Los acentos se oscurecen para que se lean sobre blanco; la caja negra sigue negra. */
 :root[data-tema="claro"]{
   --fondo:#f2f4f9;--tinta:#121726;--gris:#525c72;--tenue:#cdd4e2;--caja:#fff;
   --azul:#1f5fe0;--oro:#8f5d02;--rojo:#940500;--verde:#1c7f55;--violeta:#6a43dd;
