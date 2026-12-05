@@ -110,8 +110,8 @@ body:has(.foco) nav:not(:hover):not(:focus-within){opacity:.35}
 :root[data-tema="claro"] .cod .l span,:root[data-tema="claro"] .md pre span{color:var(--shiki-light)}
 .falta{font:600 30px var(--f);color:var(--rojo)}
 </style>
-<script src="paletas.js"></script>
-<script src="flavour.js"></script>
+<script src="paletas.js?v=5c9268cf7e"></script>
+<script src="flavour.js?v=92951cf121"></script>
 <script>
 // La paleta del deck (paletas.js): la elegida al abrir, y la que mande el deck después.
 aplicarPaletaCSS(paletaElegida());
@@ -343,7 +343,7 @@ addEventListener('message', (e) => { if (e.data?.t === 'tema' && (e.data.tema ==
 
 abrir(q.get('f') || 'ARCHITECTURE.md', q.get('l'));
 </script>
-<link rel="stylesheet" href="colores.css">
-<script type="module" src="colores.js"></script>
+<link rel="stylesheet" href="colores.css?v=a339c5e259">
+<script type="module" src="colores.js?v=3af4d38da7"></script>
 </body>
 </html>

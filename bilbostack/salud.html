@@ -92,8 +92,8 @@ const tema = (t) => { document.documentElement.dataset.tema = t; };
 tema(parametros.get('tema') ?? 'oscuro');
 addEventListener('message', (e) => { if (e.source === parent && e.data?.t === 'tema') tema(e.data.tema); });
 </script>
-<script src="paletas.js"></script>
-<script src="flavour.js"></script>
+<script src="paletas.js?v=5c9268cf7e"></script>
+<script src="flavour.js?v=92951cf121"></script>
 <script>
 // La paleta del deck (paletas.js): la elegida al abrir, y la que mande el deck después.
 aplicarPaletaCSS(paletaElegida());
