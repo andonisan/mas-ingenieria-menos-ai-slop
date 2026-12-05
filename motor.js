@@ -14,6 +14,7 @@
 // - El tema va en <html data-tema="claro|oscuro">; la tecla T lo cambia y se lo pasa a las demos.
 // - Un .marco con data-foco-pasos recorre sus botones data-foco con las flechas antes de pasar de paso,
 //   como los clics de una slide: avanzar enciende el siguiente tramo; volver, el anterior.
+// - El tema: la tecla T o el botón [data-cambia-tema].
 // - La paleta, si el deck carga paletas.js: la tecla P (o el botón [data-cambia-paleta]) la cambia, se recuerda,
 //   va en ?paleta= y se pasa a las demos como el tema: a la terminal, con sus colores de xterm.
 
@@ -169,6 +170,7 @@ async function montar(m) {
 addEventListener('click', (e) => {
   if (e.target.closest('[data-demo]')) { alternarDemo(); return; }
   if (e.target.closest('[data-cambia-paleta]')) { cambiarPaleta(); return; }
+  if (e.target.closest('[data-cambia-tema]')) { cambiarTema(); return; }
   const boton = e.target.closest('.marco button');
   if (!boton) return;
   const m = boton.closest('.marco');
@@ -219,10 +221,16 @@ function encajar() {
   const k = Math.min(innerWidth / 1920, innerHeight / 1080);
   escena.style.transform = 'scale(' + k + ') translate(-50%,-50%)';
 }
+// El botón [data-cambia-tema] dice el tema que hay, como el de la paleta dice la suya.
+function rotularTema() {
+  for (const b of document.querySelectorAll('[data-cambia-tema]')) b.textContent = 'tema ' + (document.documentElement.dataset.tema === 'claro' ? 'claro' : 'oscuro');
+}
+rotularTema();
 // T: claro u oscuro. Se recuerda en este navegador, y las demos abiertas lo cambian sin recargar.
 function cambiarTema() {
   const tema = document.documentElement.dataset.tema === 'claro' ? 'oscuro' : 'claro';
   document.documentElement.dataset.tema = tema;
+  rotularTema();
   try { localStorage.setItem('tema', tema); } catch { /* sin almacenamiento: dura hasta recargar */ }
   for (const f of document.querySelectorAll('.marco iframe')) f.contentWindow?.postMessage({ t: 'tema', tema }, '*');
   dispatchEvent(new CustomEvent('tema'));
